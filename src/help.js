@@ -7,7 +7,7 @@ const sections=[
     <div class="help-note"><b>Atualização automática:</b> ao receber uma nova versão, o aplicativo limpa apenas arquivos temporários. Ordens, clientes e estoque continuam preservados no banco.</div>`},
   {id:'inicio',title:'2. Página inicial',summary:'Atalhos e fluxo da oficina',content:`
     <p>A tela inicial resume as O.S. ativas, os veículos prontos e a hora da última sincronização.</p>
-    <ul><li><b>Acesso rápido:</b> O.S., Financeiro, Comissões, Estoque, Agenda e Relatórios.</li><li><b>O que precisa de atenção:</b> abre diretamente cada etapa do fluxo.</li><li><b>Atividade recente:</b> mostra as últimas ordens alteradas.</li></ul>`},
+    <ul><li><b>Acesso rápido:</b> O.S., Financeiro, Comissões, Estoque e Relatórios.</li><li><b>O que precisa de atenção:</b> abre diretamente cada etapa do fluxo.</li><li><b>Atividade recente:</b> mostra as últimas ordens alteradas.</li></ul>`},
   {id:'nova-entrada',title:'3. Nova entrada',summary:'Cliente, veículo, checklist e comprovante',content:`
     <ol><li>Toque em <b>Nova Entrada</b>.</li><li>Localize o cliente pelo telefone ou preencha seus dados.</li><li>Escolha um veículo existente ou cadastre placa, modelo, ano, cor, quilometragem e combustível.</li><li>Registre a reclamação e marque o checklist.</li><li>Revise e salve. A confirmação só aparece depois da gravação no banco.</li></ol>
     <p>O comprovante de entrada pode ser salvo em PDF e enviado ao cliente pelo WhatsApp. Quando a entrada for registrada por um usuário que não seja o proprietário, o PDF será aberto automaticamente e o WhatsApp será acionado para selecionar o grupo da oficina.</p>`},
@@ -39,17 +39,12 @@ const sections=[
   {id:'fornecedores',title:'12. Acerto Luizinho e devoluções',summary:'Histórico de compras separado do estoque',content:`
     <ol><li>Cadastre a nota em qualquer dia da semana, com número, data, veículo opcional e todos os itens.</li><li>Confira cada nota com o documento do fornecedor.</li><li>Consulte as peças, descrições e valores em <b>Estoque → Compras Luizinho</b>.</li><li>Use uma devolução para agrupar um ou mais itens e reduzir o acerto.</li></ol>
     <p>Notas e devoluções do Luizinho formam um histórico financeiro independente e não movimentam o estoque físico. Semanas anteriores ficam arquivadas.</p>`},
-  {id:'agenda',title:'13. Agenda',summary:'Atendimentos, sábados e privacidade',content:`
-    <ul><li>Abra Agenda e escolha o mecânico e o horário.</li><li>Gustavo e Tony possuem agenda também aos sábados.</li><li>A agenda Cortez Atendimento Externo é exclusiva do proprietário.</li><li>Agendamentos anteriores ficam arquivados para consulta.</li></ul>
-    <p>A agenda semanal também pode ser salva em PDF.</p>`},
-  {id:'clientes-veiculos',title:'14. Clientes e veículos',summary:'Pesquisa e histórico completo',content:`
-    <p>Pesquise clientes por nome, telefone ou CPF e veículos por placa, modelo ou proprietário. O histórico do veículo reúne O.S., serviços, peças, valores, mecânicos e checklists realizados.</p>
-    <p>Excluir um cadastro não apaga o histórico das O.S. já registradas.</p>`},
+  {id:'clientes-veiculos',title:'13. Clientes e veículos',summary:'Consulta de cadastros dentro das O.S.',content:`<p>Abra <b>Ordens de Serviço → Cadastros · Clientes e veículos</b>. A consulta é carregada somente ao abrir. Pesquise por nome, telefone, CPF, placa ou modelo. Os cadastros são apenas para consulta nesta área.</p>`},
   {id:'relatorios',title:'15. Relatórios e PDFs',summary:'Documentos operacionais e financeiros',content:`
-    <ul><li>O.S. e orçamento do cliente.</li><li>Comprovante de entrada e recibo de fechamento.</li><li>Agenda semanal.</li><li>Caixa, contas, faturamento e comissões.</li><li>Fechamento mensal.</li></ul>
+    <ul><li>O.S. e orçamento do cliente.</li><li>Comprovante de entrada e recibo de fechamento.</li><li>Caixa, contas, faturamento e comissões.</li><li>Fechamento mensal.</li></ul>
     <p>Antes de compartilhar, use a visualização para conferir diagnóstico, observações, valores e dados do veículo.</p>`},
   {id:'usuarios',title:'16. Usuários e permissões',summary:'Acessos controlados pelo proprietário',content:`
-    <p>Em <b>Financeiro → Gerenciar usuários</b>, o proprietário controla acesso, entrada, edição de O.S., inclusão de itens, valores, ordens entregues, pronto para entrega, agenda e Financeiro.</p>
+    <p>Em <b>Financeiro → Gerenciar usuários</b>, o proprietário controla acesso, entrada, edição de O.S., inclusão de itens, valores, ordens entregues, pronto para entrega e Financeiro.</p>
     <div class="help-warning"><b>Boa prática:</b> não compartilhe o usuário do proprietário. Bloqueie imediatamente acessos de aparelhos que não estejam mais em uso.</div>`},
   {id:'backup',title:'17. Backup e restauração',summary:'Cópia de segurança no computador',content:`
     <ol><li>Entre como proprietário pelo computador.</li><li>Abra o Financeiro e escolha a opção de backup.</li><li>Salve o arquivo em local seguro.</li></ol>

@@ -8,7 +8,7 @@ test('fase 2 inicia o núcleo primeiro e carrega os demais módulos em grupos',a
   const [html,boot]=await Promise.all([read('index.html'),read('src/boot.js')]);
   assert.match(html,/<template id="moduleManifest"[^>]+data-main="\.\/main\.js/);
   assert.equal((html.match(/<script type="module"/g)||[]).length,1);
-  assert.match(html,/<script type="module" src="\.\/src\/boot\.js\?v=20261202-1"><\/script>/);
+  assert.match(html,/<script type="module" src="\.\/src\/boot\.js\?v=20261202-2"><\/script>/);
   assert.match(boot,/await import\(mainUrl\.href\)/);
   assert.match(boot,/Promise\.allSettled/);
   assert.match(boot,/requestIdleCallback/);
@@ -16,7 +16,7 @@ test('fase 2 inicia o núcleo primeiro e carrega os demais módulos em grupos',a
 });
 
 test('fase 2 compartilha um único observador de atualização da interface',async()=>{
-  const files=['src/ui-events.js','src/stock.js','src/reports.js','src/admin.js','src/agenda.js','src/vehicle-table.js','src/mechanic-commissions.js'];
+  const files=['src/ui-events.js','src/stock.js','src/reports.js','src/admin.js','src/area-loader.js','src/mechanic-commissions.js'];
   const [events,...features]=await Promise.all(files.map(read));
   assert.equal((events.match(/new MutationObserver/g)||[]).length,1);
   assert.match(events,/export function onUiUpdated/);
@@ -28,8 +28,8 @@ test('fase 2 compartilha um único observador de atualização da interface',asy
 
 test('fase 2 reduz e invalida o cache do aplicativo',async()=>{
   const worker=await read('public/sw.js');
-  assert.match(worker,/cortez-garage-v350-clean-start/);
-  assert.match(worker,/boot\.js\?v=20261202-1/);
+  assert.match(worker,/cortez-garage-v351-registrations/);
+  assert.match(worker,/boot\.js\?v=20261202-2/);
   assert.match(worker,/ui-events\.js\?v=20260930-1/);
   assert.doesNotMatch(worker,/ASSETS\.push/);
   const coreBlock=worker.match(/const CORE=SHELL\.filter\(path=>\[(.*?)\]\.includes/s)?.[1]||'';

@@ -1,4 +1,4 @@
-import{readOrderDrafts,retryOrderDraft,discardOrderDraft,stageOrderDraft,readApprovalOrder,getCurrentUser,hasPermission}from'./supabase.js?v=20261202-1';
+import{readOrderDrafts,retryOrderDraft,discardOrderDraft,stageOrderDraft,readApprovalOrder,getCurrentUser,hasPermission}from'./supabase.js?v=20261202-2';
 import{resolveDraftFields}from'./order-save-conflict.js?v=20261201-2';
 import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -5,7 +5,7 @@ import{suggestedItemSector}from'./sector-suggestions.js?v=20261126-2';
 
 import{matchesDisplayedOrder}from'./sector-context.js?v=20261201-2';
 import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
-import{saveOrderValues,stageOrderDraft,getCachedMechanics,readStock,getCurrentUser,reassignDeliveredServiceMechanic,canSaveOrders as canManageServices,canAddOrderItems,updateOrderStatus}from'./supabase.js?v=20261202-1';
+import{saveOrderValues,stageOrderDraft,getCachedMechanics,readStock,getCurrentUser,reassignDeliveredServiceMechanic,canSaveOrders as canManageServices,canAddOrderItems,updateOrderStatus}from'./supabase.js?v=20261202-2';
 import{mechanicDisplayName,serviceMechanicOptions}from'./mechanic-privacy.js?v=20261117-1';
 import{NEW_ORDER_SURCHARGE_RATE,calculateOrderTotals}from'./order-surcharge.js?v=20261017-1';
 

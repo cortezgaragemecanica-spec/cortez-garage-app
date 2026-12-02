@@ -12,9 +12,9 @@ test('paginação limita os registros e corrige páginas fora do intervalo',()=>
 });
 
 test('Fase 1 pagina listas grandes e mantém todas as áreas no menu mobile',async()=>{
-  const [main,stock,style,reports,admin]=await Promise.all(['main.js','stock.js','style.css','reports.js','admin.js'].map(file=>readFile(new URL(`../src/${file}`,import.meta.url),'utf8')));
+  const [main,stock,style,reports,admin,directory]=await Promise.all(['main.js','stock.js','style.css','reports.js','admin.js','registrations.js'].map(file=>readFile(new URL(`../src/${file}`,import.meta.url),'utf8')));
   assert.match(main,/paginate\(matching,orderPage,25\)/);
-  assert.match(main,/paginate\(filtered,peoplePage,30\)/);
+  assert.match(directory,/paginate\(filtered,page,30\)/);
   assert.match(stock,/paginate\(matching,stockPageNumber,40\)/);
   assert.match(stock,/data-stock-filter/);
   assert.match(reports,/enableProgressiveTables/);

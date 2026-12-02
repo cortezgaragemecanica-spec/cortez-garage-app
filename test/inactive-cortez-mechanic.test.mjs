@@ -2,7 +2,7 @@ import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
 
-test('Cortez fica visível na equipe e mantém a agenda externa exclusiva',async()=>{
+test('Cortez fica visível na equipe com a agenda desativada',async()=>{
   const [privacy,supabase,agenda,enhancements,budget,main,history,pdf,admin,sql]=await Promise.all([
     '../src/mechanic-privacy.js','../src/supabase.js','../src/agenda.js','../src/agenda-enhancements.js',
     '../src/budget-order.js','../src/main.js','../src/client-history.js','../src/pdf-order-sections.js',
@@ -13,8 +13,8 @@ test('Cortez fica visível na equipe e mantém a agenda externa exclusiva',async
   assert.match(privacy,/selectableMechanics=names=>/);
   assert.match(supabase,/DEFAULT_INACTIVE_MECHANICS=new Set\(\)/);
   assert.match(supabase,/active:isPrivateMechanic\(name\)\|\|/);
-  assert.match(agenda,/agendaDisplayName\(mechanic\)/);
-  assert.match(agenda,/Exclusiva do proprietário/);
+  assert.match(agenda,/desativada permanentemente/);
+  assert.doesNotMatch(enhancements,/setInterval|MutationObserver/);
   assert.doesNotMatch(enhancements,/filter\(name=>name\.trim\(\)\.toLowerCase\(\)!=='cortez'\)/);
   for(const source of[budget,main,history,pdf])assert.match(source,/mechanicDisplayName/);
   assert.doesNotMatch(admin,/financeOwner\(\)\|\|!isPrivateMechanic/);
