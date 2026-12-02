@@ -904,19 +904,6 @@ export async function updateFinanceRecord(id,record){
   return result;
 }
 
-export async function submitOrderStatusRequest(order,status,payment=null){
- if(!isGustavoUser()||!hasPermission('editOrders'))throw new Error('Usuário não autorizado.');
- const session=await refreshSession();
- return request('/rest/v1/rpc/solicitar_status_os',{sector:'mecanica',token:session.access_token,method:'POST',body:{p_order_id:order.id,p_setor:order.sourceSector||sourceSector(order.id)||ACTIVE_SECTOR,p_status:status,p_pagamento:payment}});
-}
-export async function readOrderStatusRequests(){
- const session=await refreshSession();
- return request('/rest/v1/solicitacoes_status_os?select=*&status=eq.Pendente&order=criado_em.asc',{sector:'mecanica',token:session.access_token});
-}
-export async function resolveOrderStatusRequest(id,status){
- const session=await refreshSession();
- return request('/rest/v1/solicitacoes_status_os?id=eq.'+encodeURIComponent(id),{sector:'mecanica',token:session.access_token,method:'PATCH',prefer:'return=representation',body:{status}});
-}
 export async function readApprovalOrder(id,sector){
  const session=await refreshSession();if(!session?.access_token)throw new Error('Sessão expirada');
  const row=(await request('/rest/v1/ordens_servico?id=eq.'+encodeURIComponent(id)+'&select='+ORDER_SYNC_FIELDS+'&limit=1',{token:session.access_token,sector}))[0];if(!row)return null;

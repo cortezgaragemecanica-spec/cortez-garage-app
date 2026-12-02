@@ -26,5 +26,5 @@ test('fase 3 melhora toque, foco e leitura no celular',async()=>{
   assert.match(style,/min-height:44px/);
   assert.match(style,/summary:focus-visible/);
   assert.match(index,/style\.css\?v=20261201-2&amp;w=26/);
-  assert.match(worker,/cortez-garage-v348-order-safety/);
+  assert.match(worker,/cortez-garage-v349-direct-status/);
 });

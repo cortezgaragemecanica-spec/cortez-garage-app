@@ -152,7 +152,7 @@ test('ações do orçamento ficam juntas e o salvamento manual confirma os itens
   assert.doesNotMatch(access,/if\(save&&!owner\)save\.remove\(\)/);
   assert.match(access,/canSaveOrders/);
   assert.match(index,/budget-order\.js\?v=20261201-2/);
-  assert.match(index,/order-workflow\.js\?v=20261117-1/);
+  assert.match(index,/order-workflow\.js\?v=20261201-3/);
 
 });
 
@@ -373,7 +373,7 @@ test('O.S. recolhe checklist e registra solicitações de peças com aviso ao pr
   assert.match(style,/#requestParts\{background:#f2c500/);
   assert.match(activity,/shareTextToWhatsApp/);
   assert.match(activity,/shareTextToWhatsApp[\s\S]*?setPackage\("com\.whatsapp"\)[\s\S]*?setPackage\("com\.whatsapp\.w4b"\)/);
-  assert.match(index,/order-workflow\.js\?v=20261117-1/);
+  assert.match(index,/order-workflow\.js\?v=20261201-3/);
   assert.match(index,/access-control\.js\?v=20261009-2/);
 
 });
@@ -423,7 +423,7 @@ test('campo Serviços a executar passa a se chamar Observação',async()=>{
   assert.match(workflow,/field&&field\.placeholder!==placeholder/);
   assert.match(pdf,/paragraph\('Observação',order\.services\)/);
   assert.doesNotMatch(pdf,/Serviços a executar/);
-  assert.match(index,/order-workflow\.js\?v=20261117-1/);
+  assert.match(index,/order-workflow\.js\?v=20261201-3/);
   assert.match(index,/pdf-order\.js\?v=20261105-2/);
 });
 
@@ -497,7 +497,7 @@ test('proprietário e Gustavo precificam a solicitação e enviam os serviços p
   assert.match(index,/style\.css\?v=20261201-2/);
   assert.match(index,/budget-order\.js\?v=20261201-2/);
   assert.match(index,/service-quote-requests\.js\?v=20261105-2/);
-  assert.match(worker,/boot\.js\?v=20261201-2/);
+  assert.match(worker,/boot\.js\?v=20261201-3/);
 
 });
 
@@ -534,7 +534,7 @@ test('proprietário e Gustavo administram solicitações de orçamento de servi�
   assert.match(supabase,/entidade=eq\.solicitacao_orcamento_servicos&registro_id=eq/);
   assert.match(supabase,/method:'DELETE',prefer:'return=representation'/);
   assert.match(index,/service-quote-requests\.js\?v=20261105-2/);
-  assert.match(worker,/boot\.js\?v=20261201-2/);
+  assert.match(worker,/boot\.js\?v=20261201-3/);
 
 });
 
@@ -548,8 +548,8 @@ test('painel de solicitações de peças fica junto ao de orçamentos de serviç
   assert.match(workflow,/renderPartRequestNotification\(\);if\(partRequestsLoading\|\|/);
   assert.match(service,/id='serviceQuoteDashboardAlert'/);
   assert.match(style,/\.part-request-dashboard-alert\{/);
-  assert.match(index,/order-workflow\.js\?v=20261117-1/);
-  assert.match(worker,/order-workflow\.js\?v=20261117-1/);
+  assert.match(index,/order-workflow\.js\?v=20261201-3/);
+  assert.match(worker,/order-workflow\.js\?v=20261201-3/);
 
 });
 
@@ -567,7 +567,7 @@ test('solicitações de peças enviadas ficam recolhidas em Já enviadas e abrem
   assert.match(workflow,/archive\.querySelector\('\.part-request-list'\)\.append\(\.\.\.sentCards\)/);
   assert.match(workflow,/Reenviar para o fornecedor/);
   assert.match(style,/\.part-request-archive summary\{/);
-  assert.match(index,/order-workflow\.js\?v=20261117-1/);
+  assert.match(index,/order-workflow\.js\?v=20261201-3/);
 
 });
 
@@ -609,7 +609,7 @@ test('proprietário altera internamente as comissões abertas sem mudar pagament
   assert.match(supabase,/A comissão só pode ser alterada para a semana atual/);
   assert.match(index,/admin\.js\?v=20261201-1/);
   assert.match(index,/reports\.js\?v=20261117-1/);
-  assert.match(worker,/boot\.js\?v=20261201-2/);
+  assert.match(worker,/boot\.js\?v=20261201-3/);
 
 });
 
@@ -645,8 +645,8 @@ test('baixa de conta a receber pergunta valor e caixa e registra a entrada escol
   assert.match(supabase,/Selecione o caixa em que o valor foi recebido/);
   assert.match(supabase,/forma_pagamento:paymentType/);
   assert.match(index,/admin\.js\?v=20261201-1/);
-  assert.match(worker,/supabase\.js\?v=20261201-2/);
-  assert.match(worker,/cortez-garage-v348-order-safety/);
+  assert.match(worker,/supabase\.js\?v=20261201-3/);
+  assert.match(worker,/cortez-garage-v349-direct-status/);
 });
 
 test('painel soma comissões e abre janela ampla com totais e tabelas detalhadas',async()=>{
@@ -673,7 +673,7 @@ test('painel soma comissões e abre janela ampla com totais e tabelas detalhadas
   assert.match(style,/\.commission-summary-card b/);
   assert.match(index,/style\.css\?v=20261201-2/);
   assert.match(index,/admin\.js\?v=20261201-1/);
-  assert.match(worker,/cortez-garage-v348-order-safety/);
+  assert.match(worker,/cortez-garage-v349-direct-status/);
 });
 
 
