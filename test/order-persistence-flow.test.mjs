@@ -12,6 +12,7 @@ class MemoryStorage{
 const clone=value=>structuredClone(value);
 const now=(()=>{let tick=0;return()=>`2026-10-09T15:00:${String(tick++).padStart(2,'0')}.000Z`})();
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});
+let failCreation=false;
 const tables={clientes:[],veiculos:[],ordens_servico:[],estoque:[],sincronizacao:[]};
 for(const table of Object.keys(tables))tables['ae_'+table]=[];
 
@@ -43,7 +44,13 @@ globalThis.CustomEvent=class{constructor(type,options){this.type=type;this.detai
 globalThis.fetch=async(input,options={})=>{
   const url=new URL(input),path=url.pathname.replace('/rest/v1/',''),method=(options.method||'GET').toUpperCase(),body=options.body?JSON.parse(options.body):undefined;
   if(!url.pathname.startsWith('/rest/v1/'))return json({message:'Rota não simulada'},404);
-  if(path==='rpc/finalizar_os_pronta'&&method==='POST'){
+  if(path==='rpc/criar_os_segura'&&method==='POST'){
+    if(failCreation)return json({message:'Falha de conexão simulada'},503);
+    const existing=tables.ordens_servico.find(row=>row.id===body.p_row.id);if(existing)return json(existing);
+    const client=upsert('clientes',{id:body.p_cliente.id,nome:body.p_cliente.name,telefone:body.p_cliente.phone},'id')[0],vehicle=upsert('veiculos',{id:body.p_veiculo.id,cliente_id:client.id,placa:body.p_veiculo.plate,modelo:body.p_veiculo.model},'id')[0],number=tables.ordens_servico.some(row=>row.numero===body.p_row.numero)?Math.max(...tables.ordens_servico.map(row=>row.numero))+1:body.p_row.numero;
+    return json(upsert('ordens_servico',{...body.p_row,numero:number,cliente_id:client.id,veiculo_id:vehicle.id},'id')[0]);
+  }
+  if(path==='rpc/finalizar_os_pronta_seguro'&&method==='POST'){
     const order=tables.ordens_servico.find(row=>row.id===body.p_order_id);if(!order)return json({message:'Ordem de serviço não encontrada'},400);
     const movement=tables.sincronizacao.find(row=>row.entidade==='estoque_saida'&&row.registro_id===order.id);
     if(!movement){for(const item of body.p_items||[]){const stock=tables.estoque.find(row=>row.id===item.stockId);if(!stock||stock.quantidade<item.quantity)return json({message:'Saldo insuficiente'},400);stock.quantidade-=item.quantity}tables.sincronizacao.push({id:randomUUID(),entidade:'estoque_saida',registro_id:order.id,dados:{pecas:body.p_items}})}
@@ -94,11 +101,11 @@ test('fluxo completo persiste, relê, atualiza e sincroniza a mesma O.S. sem toc
 
   const sameTabA=clone(updated),sameTabB=clone(updated);sameTabA.notes='Salvamento geral';sameTabB.notes='Peças e serviços salvos em seguida';await Promise.all([api.saveOrderProgress(sameTabA),api.saveOrderValues(sameTabB)]);const afterSameTab=(await api.readSupabase()).orders.find(item=>item.number==='0124');assert.equal(afterSameTab.notes,'Peças e serviços salvos em seguida');
 
-  const deviceA=clone(afterSameTab),deviceB=clone(afterSameTab);deviceA.complaint='Alteração A';await api.saveOrderProgress(deviceA);deviceB.complaint='Alteração B';await api.saveOrderProgress(deviceB);assert.equal(tables.ordens_servico.find(row=>row.numero===124).reclamacao,'Alteração B');assert.equal(tables.ordens_servico.length,2);
+  const deviceA=clone(afterSameTab),deviceB=clone(afterSameTab);deviceA.complaint='Alteração A';await api.saveOrderProgress(deviceA);deviceB.complaint='Alteração B';await assert.rejects(api.saveOrderProgress(deviceB),error=>error.code==='ORDER_CONFLICT');const conflicting=(await api.readOrderDrafts()).find(entry=>entry.state==='conflict');assert.equal(conflicting.order.complaint,'Alteração B');await api.discardOrderDraft(conflicting);assert.equal(tables.ordens_servico.find(row=>row.numero===124).reclamacao,'Alteração A');assert.equal(tables.ordens_servico.length,2);
 
   const ready=await api.finalizeOrderReady(deviceA,[{partIndex:0,stockId:'stock-1'}]);assert.equal(ready.alreadyProcessed,false);assert.equal(tables.estoque[0].quantidade,1);assert.equal(tables.ordens_servico.find(row=>row.numero===124).status,'Pronto para entrega');
   const readyAgain=await api.finalizeOrderReady(deviceA,[{partIndex:0,stockId:'stock-1'}]);assert.equal(readyAgain.alreadyProcessed,true);assert.equal(tables.estoque[0].quantidade,1);
-  await api.updateOrderStatus(order.id,'Entregue');const deviceC=(await api.readSupabase()).orders.find(item=>item.number==='0124'),deliveredBudget=clone(tables.ordens_servico.find(row=>row.numero===124).dados_extras.budget);assert.equal(deviceC.status,'Entregue');assert.equal(deviceC.complaint,'Alteração B');deviceC.diagnosis='Diagnóstico corrigido depois da entrega';deviceC.services='Observação textual depois da entrega';await api.saveOrderTextFields(deviceC);const deliveredSaved=tables.ordens_servico.find(row=>row.numero===124);assert.equal(deliveredSaved.diagnostico,'Diagnóstico corrigido depois da entrega');assert.equal(deliveredSaved.dados_extras.services,'Observação textual depois da entrega');assert.deepEqual(deliveredSaved.dados_extras.budget,deliveredBudget);assert.equal(tables.ordens_servico.length,2);
+  await api.updateOrderStatus(order.id,'Entregue');const deviceC=(await api.readSupabase()).orders.find(item=>item.number==='0124'),deliveredBudget=clone(tables.ordens_servico.find(row=>row.numero===124).dados_extras.budget);assert.equal(deviceC.status,'Entregue');assert.equal(deviceC.complaint,'Alteração A');deviceC.diagnosis='Diagnóstico corrigido depois da entrega';deviceC.services='Observação textual depois da entrega';await api.saveOrderTextFields(deviceC);const deliveredSaved=tables.ordens_servico.find(row=>row.numero===124);assert.equal(deliveredSaved.diagnostico,'Diagnóstico corrigido depois da entrega');assert.equal(deliveredSaved.dados_extras.services,'Observação textual depois da entrega');assert.deepEqual(deliveredSaved.dados_extras.budget,deliveredBudget);assert.equal(tables.ordens_servico.length,2);
 });
 
 test('descrições auxiliares financeiras são limitadas sem cortar a descrição salva na O.S.',async()=>{
@@ -107,4 +114,9 @@ test('descrições auxiliares financeiras são limitadas sem cortar a descriçã
   assert.equal(compacted.length,240);
   assert.ok(compacted.endsWith('…'));
   assert.equal(api.compactFinanceDescription('Descrição curta'),'Descrição curta');
+});
+
+test('nova O.S. preserva rascunho em falha e cria uma única linha com número confirmado pelo banco',async()=>{
+ signIn('cortezgaragemecanica@gmail.com');const api=await import('../src/supabase.js?creation-safe'),order=makeOrder(124),before=tables.ordens_servico.length;order.vehicle.plate='NEW1A23';failCreation=true;await assert.rejects(api.saveOrderValues(order),/Falha de conexão/);const draft=(await api.readOrderDrafts()).find(entry=>entry.order.id===order.id);assert.ok(draft);assert.equal(tables.ordens_servico.length,before);failCreation=false;const confirmed=await api.retryOrderDraft(draft);assert.notEqual(confirmed.number,'0124');assert.equal(tables.ordens_servico.length,before+1);assert.equal(tables.clientes.find(row=>row.id===order.client.id).nome,order.client.name);assert.equal(tables.veiculos.find(row=>row.id===order.vehicle.id).placa,'NEW1A23');
+ const reopened=(await api.readSupabase()).orders.find(item=>item.id===order.id);for(const field of ['complaint','diagnosis','notes','mechanic','labor','partsValue','total','payment','status'])assert.deepEqual(reopened[field],order[field]);for(const [key,value]of Object.entries(order.budget))assert.deepEqual(reopened.budget[key],value);reopened.notes='Atualizado na mesma O.S.';await api.saveOrderValues(reopened);assert.equal(tables.ordens_servico.length,before+1);assert.equal(tables.ordens_servico.find(row=>row.id===order.id).observacoes,reopened.notes);assert.equal((await api.readOrderDrafts()).filter(entry=>entry.order.id===order.id).length,0);
 });

@@ -14,13 +14,13 @@ test('nova O.S. só informa sucesso depois da confirmação do banco',async()=>{
   assert.match(main,/setTimeout\(\(\)=>saveOrderValues\(o\)/);
 });
 
-test('O.S. local ausente no banco é localizada pelo número e recuperada',async()=>{
+test('O.S. local ausente usa criação transacional por identidade sem sobrescrever outro número',async()=>{
   const supabase=await read('src/supabase.js');
   assert.match(supabase,/async function findOrderRow\(token,order/);
   assert.match(supabase,/ordens_servico\?numero=eq\.\$\{number\}/);
   assert.match(supabase,/async function ensureOrderRow\(token,order\)/);
-  assert.match(supabase,/const recovery=\{clients:\[order\.client\],vehicles:\[order\.vehicle\],orders:\[order\],counter:number\+1\}/);
-  assert.match(supabase,/await writeDatabase\(token,recovery,\{insertOnly:true\}\)/);
+  assert.match(supabase,/rpc\/criar_os_segura/);
+  assert.match(supabase,/!isUuid\(order\?\.id\)/);
   assert.match(supabase,/await ensureOrderRow\(session\.access_token,order\)/);
 });
 
@@ -46,8 +46,8 @@ test('sincronização preserva envio antigo com falha e baixa a O.S. atual',asyn
 
 test('publicação invalida o cache dos módulos corrigidos',async()=>{
   const [index,worker]=await Promise.all([read('index.html'),read('public/sw.js')]);
-  assert.match(index,/main\.js\?v=20261126-1/);
-  assert.match(worker,/main\.js\?v=20261126-1/);
-  assert.match(worker,/supabase\.js\?v=20261201-1/);
-  assert.match(worker,/cortez-garage-v347-user-removal/);
+  assert.match(index,/main\.js\?v=20261201-2/);
+  assert.match(worker,/main\.js\?v=20261201-2/);
+  assert.match(worker,/supabase\.js\?v=20261201-2/);
+  assert.match(worker,/cortez-garage-v348-order-safety/);
 });

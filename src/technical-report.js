@@ -1,6 +1,6 @@
-import{matchesDisplayedOrder}from'./sector-context.js?v=20261126-2';
-import{sectorStorage as localStorage}from'./sector-context.js?v=20261126-2';
-import{getCurrentUser,saveTechnicalReport}from'./supabase.js?v=20261201-1';
+import{matchesDisplayedOrder}from'./sector-context.js?v=20261201-2';
+import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
+import{getCurrentUser,saveTechnicalReport}from'./supabase.js?v=20261201-2';
 
 const DB_KEY='cortez-garage-v1';
 const OWNER='cortezgaragemecanica@gmail.com';

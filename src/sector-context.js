@@ -25,7 +25,7 @@ export function createSectorStorage(storage,sector=ACTIVE_SECTOR){const current=
 export const sectorStorage=createSectorStorage();
 const tables=new Set(['clientes','veiculos','ordens_servico','itens_os','estoque','agendamentos','lancamentos_financeiros','sincronizacao']);
 const procedures=new Set(['alterar_mecanico_servico_entregue','comissoes_semana_mecanico','conferir_comissoes_semana_mecanico','estornar_os_entregue','finalizar_os_pronta','historico_conferencia_comissoes_mecanicos','kaua_salvar_acerto_luizinho','owner_save_agendamento','owner_delete_agendamento','processar_baixa_estoque','reabrir_os_pronta','sincronizar_conta_compras_os']);
-const sharedProcedures=new Set(['pagar_comissoes_setor','resumo_caixas_setores','transferir_caixa_setores','ratear_despesa_setores','salvar_os_setores','finalizar_os_mista','reabrir_os_mista','estornar_os_mista','aplicar_fechamento_setores','adiantamento_os_setores','mecanico_os_mista']);
+const sharedProcedures=new Set(['criar_os_segura','finalizar_os_pronta_seguro','salvar_os_setores_seguro','aplicar_fechamento_os_seguro','pagar_comissoes_setor','resumo_caixas_setores','transferir_caixa_setores','ratear_despesa_setores','salvar_os_setores','finalizar_os_mista','reabrir_os_mista','estornar_os_mista','aplicar_fechamento_setores','adiantamento_os_setores','mecanico_os_mista']);
 export function sectorRequestPath(path,sector=ACTIVE_SECTOR){
   if(sector!=='auto_eletrica')return path;
   return path.replace(/^\/rest\/v1\/(rpc\/)?([a-z_]+)(?=[?\/]|$)/,(_all,rpc,name)=>{
