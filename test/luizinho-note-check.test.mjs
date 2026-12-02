@@ -27,5 +27,5 @@ test('acerto mostra progresso e permite conferir cada nota',async()=>{
   assert.match(style,/\.luizinho-note-checked/);
   assert.match(index,/admin\.js\?v=20261201-1/);
   assert.match(index,/style\.css\?v=20261201-2&amp;w=26/);
-  assert.match(worker,/cortez-garage-v348-order-safety/);
+  assert.match(worker,/cortez-garage-v349-direct-status/);
 });

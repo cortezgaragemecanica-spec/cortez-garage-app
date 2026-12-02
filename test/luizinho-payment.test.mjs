@@ -116,7 +116,7 @@ test('acerto Luizinho separa notas por semana e mostra os totais de cada períod
   assert.match(style,/\.luizinho-week-grouped>thead th:first-child/);
   assert.match(index,/style\.css\?v=20261201-2/);
   assert.match(index,/admin\.js\?v=20261201-1/);
-  assert.match(worker,/cortez-garage-v348-order-safety/);
+  assert.match(worker,/cortez-garage-v349-direct-status/);
 });
 
 test('nota do Luizinho usa tabela no computador e cartões completos no celular',async()=>{
@@ -130,6 +130,6 @@ test('nota do Luizinho usa tabela no computador e cartões completos no celular'
   assert.match(style,/\.note-description\{grid-column:1\/-1\}/);
   assert.match(index,/style\.css\?v=20261201-2/);
   assert.match(index,/admin\.js\?v=20261201-1/);
-  assert.match(worker,/cortez-garage-v348-order-safety/);
+  assert.match(worker,/cortez-garage-v349-direct-status/);
 });
 
