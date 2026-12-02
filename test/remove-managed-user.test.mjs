@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const api=readFileSync(new URL('../src/supabase.js',import.meta.url),'utf8'),admin=readFileSync(new URL('../src/admin.js',import.meta.url),'utf8');
+const source=api.slice(api.indexOf('export async function removeManagedUser('),api.indexOf('export async function createManagedUser(')).replace('export ','');
+const owner='cortezgaragemecanica@gmail.com';
+function build(actor=owner,confirm=true){let saved;const users=[{email:owner,active:true},{email:'tonyink00@gmail.com',active:true,permissions:{accessApp:true}},{email:'fabiomaier19850901@gmail.com',active:true,permissions:{accessApp:true}}];const remove=new Function('currentEmail','OWNER_EMAIL','normalizeEmail','readUserAccess','writeUserAccess','refreshSession','userAccessConfig','cacheManagedUsers',source+';return removeManagedUser')(()=>actor,owner,s=>s.trim().toLowerCase(),async()=>structuredClone(users),async rows=>saved=structuredClone(rows),async()=>({}),async()=>({dados:{users:confirm?saved:users}}),rows=>rows);return{remove,users}}
+test('exclusão bloqueia e oculta a conta preservando Fábio e histórico',async()=>{const {remove,users}=build();const result=await remove('TONYINK00@gmail.com'),removed=result.find(u=>u.email==='tonyink00@gmail.com');assert.equal(removed.active,false);assert.equal(removed.permissions.accessApp,false);assert.ok(removed.removedAt);assert.equal(removed.removedBy,owner);assert.deepEqual(result.find(u=>u.email===users[2].email),users[2]);assert.equal(result.length,3);assert.doesNotMatch(source,/method:'DELETE'|auth\/v1\/admin|ordens_servico|lancamentos_financeiros/)});
+test('exclusão exige proprietário e preserva a própria conta',async()=>{await assert.rejects(build('other@example.com').remove('tonyink00@gmail.com'),/Somente/);await assert.rejects(build().remove(owner),/proprietário não pode/)});
+test('remoção exige confirmação de persistência do banco',async()=>{await assert.rejects(build(owner,false).remove('tonyink00@gmail.com'),/não confirmou/)});
+test('contas removidas não reaparecem nas permissões padrão nem na lista',()=>{assert.match(api,/active:!item\.removedAt&&item\.active!==false/);assert.match(api,/item\.removedAt\?\{accessApp:false\}/);assert.match(admin,/managedUsers\.filter\(user=>!user\.removedAt\)\.map/)});
