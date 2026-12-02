@@ -1,5 +1,5 @@
 // Atualiza os compromissos previstos e a distribuição quinzenal dos custos fixos.
-const CACHE='cortez-garage-v346-status-conference';
+const CACHE='cortez-garage-v347-user-removal';
 const ROOT=new URL('./',self.location).pathname;
 const SHELL=[
   './src/order-status-conference.js?v=20261126-4',
@@ -12,7 +12,7 @@ const SHELL=[
   './src/style.css?v=20261126-4&w=26',
   './src/checklist.css?v=20260829-3',
   './src/monthly-closing.css?v=20261001-1',
-  './src/boot.js?v=20261126-4',
+  './src/boot.js?v=20261201-1',
   './src/receipt-methods.js?v=20261117-1',
   './src/order-status-approval.js?v=20261126-4',
   './src/main.js?v=20261126-1',
@@ -38,7 +38,7 @@ const SHELL=[
   './src/shopping.js?v=20261105-1',
   './src/shopping-checklist-data.js?v=20261023-8',
   './src/stock.js?v=20261105-1',
-  './src/admin.js?v=20261126-3',
+  './src/admin.js?v=20261201-1',
   './src/luizinho-returns.js?v=20261009-1',
   './src/reports.js?v=20261117-1',
   './src/agenda.js?v=20261105-2',
@@ -50,7 +50,7 @@ const SHELL=[
   './src/help.js?v=20261031-2',
   './src/ui-events.js?v=20260930-1',
   './src/stock-save-plan.js?v=20261008-1',
-  './src/supabase.js?v=20261126-2',
+  './src/supabase.js?v=20261201-1',
   './src/card-fees.js?v=20261006-1',
   './src/monthly-closing.js?v=20261006-1&w=5',
   './src/financial-recovery.js?v=20261020-2',
@@ -65,7 +65,7 @@ const CORE=SHELL.filter(path=>[
   './',
   './index.html',
   './src/style.css?v=20261126-4&w=26',
-  './src/boot.js?v=20261126-4',
+  './src/boot.js?v=20261201-1',
   './official-logo.png',
   './icons/icon-192.png'
 ].includes(path));

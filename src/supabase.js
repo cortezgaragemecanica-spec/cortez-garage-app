@@ -723,7 +723,7 @@ const normalizeManagedUsers=value=>{
   for(const item of saved){
     const email=normalizeEmail(item?.email);if(!email)continue;
     const previous=byEmail.get(email)||{name:email.split('@')[0],email,active:true,agendaMechanic:'',permissions:{...ALL_USER_PERMISSIONS}},agendaMechanic=clean(item.agendaMechanic)||previous.agendaMechanic||defaultMechanicForEmail(email),name=clean(item.name)||previous.name,isMarcelino=name.toLowerCase().split(/\s+/).includes('marcelino'),spectatorDefaults=isMarcelino?{createEntries:false,editOrders:false,viewFinance:true,viewPartnerCommissions:true}:{},required=GUSTAVO_EMAILS.has(email)?{manageValues:true,addOrderItems:true,viewDelivered:true,createEntries:true,editOrders:true,closeOrders:true,viewFinance:false,viewPartnerCommissions:false}:{};
-    byEmail.set(email,{...previous,...item,email,name,active:item.active!==false,agendaMechanic,permissions:{...previous.permissions,...spectatorDefaults,...item.permissions,...required}})
+    byEmail.set(email,{...previous,...item,email,name,active:!item.removedAt&&item.active!==false,agendaMechanic,permissions:{...previous.permissions,...spectatorDefaults,...item.permissions,...required,...(item.removedAt?{accessApp:false}:{})}})
   }
   return[...byEmail.values()]
 };
@@ -769,6 +769,16 @@ export async function readUserAccess(){
 }
 async function writeUserAccess(users){if(currentEmail()!==OWNER_EMAIL)throw new Error('Somente o proprietário pode gerenciar usuários.');const session=await refreshSession();if(!session?.access_token)throw new Error('Sessão expirada');const current=await userAccessConfig(session),normalized=normalizeManagedUsers(users),body={origem:'app',entidade:'configuracao',registro_id:'usuarios-permissoes',dados:{...current?.dados,users:normalized,updatedAt:new Date().toISOString()}};if(current)await request(`/rest/v1/sincronizacao?id=eq.${encodeURIComponent(current.id)}`,{token:session.access_token,method:'PATCH',prefer:'return=minimal',body});else await request('/rest/v1/sincronizacao',{token:session.access_token,method:'POST',prefer:'return=minimal',body});return cacheManagedUsers(normalized)}
 export async function updateManagedUser(email,changes){email=normalizeEmail(email);const users=await readUserAccess(),index=users.findIndex(item=>item.email===email);if(index<0)throw new Error('Usuário não encontrado.');if(email===OWNER_EMAIL&&changes?.active===false)throw new Error('O acesso do proprietário não pode ser desativado.');users[index]={...users[index],...changes,email,permissions:{...users[index].permissions,...changes?.permissions}};return writeUserAccess(users)}
+export async function removeManagedUser(email){
+ if(currentEmail()!==OWNER_EMAIL)throw new Error('Somente o proprietário pode excluir usuários.');
+ email=normalizeEmail(email);if(email===OWNER_EMAIL)throw new Error('O proprietário não pode ser excluído.');
+ const users=await readUserAccess(),index=users.findIndex(user=>user.email===email);if(index<0)throw new Error('Usuário não encontrado.');
+ users[index]={...users[index],active:false,removedAt:users[index].removedAt||new Date().toISOString(),removedBy:OWNER_EMAIL,permissions:{...users[index].permissions,accessApp:false}};
+ await writeUserAccess(users);
+ const session=await refreshSession(),confirmed=await userAccessConfig(session),saved=confirmed?.dados?.users||[],user=saved.find(item=>normalizeEmail(item.email)===email);
+ if(!user?.removedAt||user.active!==false||user.permissions?.accessApp!==false)throw new Error('O banco não confirmou a exclusão do acesso.');
+ return cacheManagedUsers(saved);
+}
 export async function createManagedUser({name,email,password,agendaMechanic='',permissions={}}){if(currentEmail()!==OWNER_EMAIL)throw new Error('Somente o proprietário pode adicionar usuários.');name=clean(name);email=normalizeEmail(email);password=String(password||'');if(!name||!email.includes('@'))throw new Error('Informe nome e e-mail válidos.');if(password.length<6)throw new Error('A senha deve ter pelo menos 6 caracteres.');if(!clean(agendaMechanic))throw new Error('Selecione a agenda do mecânico para o novo usuário.');try{await request('/auth/v1/signup',{method:'POST',body:{email,password,data:{name,managed_by:OWNER_EMAIL}}})}catch(error){if(!/already|registered|cadastrad/i.test(error.message||''))throw error}const users=await readUserAccess(),index=users.findIndex(item=>item.email===email),entry={name,email,active:true,agendaMechanic:clean(agendaMechanic),permissions:{...ALL_USER_PERMISSIONS,accessApp:true,readyOrders:false,...permissions}};if(index>=0)users[index]={...users[index],...entry,permissions:{...users[index].permissions,...entry.permissions}};else users.push(entry);return writeUserAccess(users)}
 
 const DEFAULT_PARTNER_COMMISSION_RATES=ELECTRICAL_SECTOR?{Fabiano:.45,Marcelino:0}:{Fabiano:.25,Marcelino:.2};
