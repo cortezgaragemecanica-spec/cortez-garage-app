@@ -1,4 +1,5 @@
-import{canSaveOrders,hasPermission}from'./supabase.js?v=20261201-3';
+import{onUiUpdated}from'./ui-events.js?v=20260930-1';
+import{canSaveOrders,hasPermission}from'./supabase.js?v=20261202-1';
 
 const blockedActions='.add-line,.edit-part,.remove-line,.refuse-line,#includePart,#approveBudget,#previousStatus';
 const protectedFields='#parts,#labor,#partsValue,#discount,#payment,#budgetSection input:not([data-check]),#budgetSection textarea,#budgetSection select';
@@ -33,5 +34,4 @@ document.addEventListener('click',event=>{
   if(!restricted()||!event.target.closest(blockedActions))return;
   event.preventDefault();event.stopImmediatePropagation();alert(message);
 },true);
-new MutationObserver(lockServiceScreen).observe(document.querySelector('#app'),{childList:true,subtree:true});
-lockServiceScreen();
+onUiUpdated(lockServiceScreen);

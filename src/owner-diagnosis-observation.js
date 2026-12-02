@@ -1,4 +1,5 @@
-import{getCurrentUser,getManagedUser}from'./supabase.js?v=20261201-3';
+import{onUiUpdated}from'./ui-events.js?v=20260930-1';
+import{getCurrentUser,getManagedUser}from'./supabase.js?v=20261202-1';
 import{canUseOrderRequestForms}from'./order-request-access.js?v=20261103-1';
 
 const requestAccess=()=>{const user=getCurrentUser();return canUseOrderRequestForms(user,getManagedUser(user.email))};
@@ -51,5 +52,5 @@ function install(){
   section.querySelector('h3')?.insertAdjacentElement('afterend',button);
 }
 
-new MutationObserver(install).observe(document.querySelector('#app'),{childList:true,subtree:true});
+onUiUpdated(install);
 install();

@@ -1,7 +1,7 @@
 const cents=value=>Math.round((Number(value)||0)*100)/100;
 const safeRate=value=>Math.min(100,Math.max(0,Number(value)||0));
 const itemKey=(item,index)=>String(item?.id||item?.stockId||item?.description||index);
-import{financialRecoveryProfit,recoveryOrderDate}from'./financial-recovery.js';
+import{financialRecoveryProfit,recoveryOrderDate}from'./financial-recovery.js?v=20261020-2';
 
 export const PARTNER_SETTLEMENT_PREFIX='partner-weekly-v2';
 export const PARTNER_SETTLEMENT_RATES={Fabiano:25,Marcelino:20};

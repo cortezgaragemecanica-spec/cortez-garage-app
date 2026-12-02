@@ -46,8 +46,8 @@ test('sincronização preserva envio antigo com falha e baixa a O.S. atual',asyn
 
 test('publicação invalida o cache dos módulos corrigidos',async()=>{
   const [index,worker]=await Promise.all([read('index.html'),read('public/sw.js')]);
-  assert.match(index,/main\.js\?v=20261201-2/);
-  assert.match(worker,/main\.js\?v=20261201-2/);
-  assert.match(worker,/supabase\.js\?v=20261201-3/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
+  assert.match(index,/main\.js\?v=20261202-1/);
+  assert.match(worker,/main\.js\?v=20261202-1/);
+  assert.match(worker,/supabase\.js\?v=20261202-1/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
 });

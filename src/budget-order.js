@@ -1,11 +1,12 @@
+import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 import{mergeConfirmedOrder}from'./order-save-conflict.js?v=20261201-2';
 import{sectorsUnified}from'./sector-unification.js?v=20261126-2';
 import{suggestedItemSector}from'./sector-suggestions.js?v=20261126-2';
-import{itemSector}from'./sector-order-data.js?v=20261105-2';
+
 import{matchesDisplayedOrder}from'./sector-context.js?v=20261201-2';
 import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
-import{saveOrderValues,stageOrderDraft,getCachedMechanics,readStock,saveStockItems,getCurrentUser,reassignDeliveredServiceMechanic,canSaveOrders as canManageServices,canAddOrderItems,updateOrderStatus}from'./supabase.js?v=20261201-3';
-import{mechanicDisplayName,selectableMechanics,serviceMechanicOptions}from'./mechanic-privacy.js?v=20261117-1';
+import{saveOrderValues,stageOrderDraft,getCachedMechanics,readStock,getCurrentUser,reassignDeliveredServiceMechanic,canSaveOrders as canManageServices,canAddOrderItems,updateOrderStatus}from'./supabase.js?v=20261202-1';
+import{mechanicDisplayName,serviceMechanicOptions}from'./mechanic-privacy.js?v=20261117-1';
 import{NEW_ORDER_SURCHARGE_RATE,calculateOrderTotals}from'./order-surcharge.js?v=20261017-1';
 
 const DB_KEY='cortez-garage-v1';
@@ -127,7 +128,7 @@ function wire(order,db){
 
 function mount(preserveScroll=false){const target=document.querySelector('.os-grid>div'),existing=document.querySelector('#budgetSection'),{db,order}=currentOrder();if(!target||!order)return;const previousScroll=window.scrollY;if(existing)existing.remove();target.insertAdjacentHTML('beforeend',budgetHtml(order));wire(order,db);if(preserveScroll)window.scrollTo(0,previousScroll)}
 
-new MutationObserver(()=>{if(document.querySelector('.os-grid')&&!document.querySelector('#budgetSection'))mount()}).observe(document.querySelector('#app'),{childList:true,subtree:true});
+onUiUpdated(()=>{if(document.querySelector('.os-grid')&&!document.querySelector('#budgetSection'))mount()});
 document.addEventListener('cortez:service-quote-imported',()=>{if(document.querySelector('.os-grid'))mount(true)});
 mount();
 

@@ -1,3 +1,4 @@
+import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 import{matchesDisplayedOrder}from'./sector-context.js?v=20261201-2';
 import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
 const DATABASE_KEY='cortez-garage-v1';
@@ -69,7 +70,7 @@ function enhanceChecklistHistory(){
   });
 }
 
-new MutationObserver(enhanceChecklistHistory).observe(document.querySelector('#app'),{childList:true,subtree:true});
+onUiUpdated(enhanceChecklistHistory);
 enhanceChecklistHistory();
 
 export {checklistPanel,enhanceChecklistHistory,formatDate};

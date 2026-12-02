@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import{readFileSync,statSync}from'node:fs';
+const base=new URL('../src/',import.meta.url),manifest=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+function graph(roots){const seen=new Set(),files=new Map();function visit(ref,parent=base){const url=new URL(ref,parent);if(seen.has(url.href))return;seen.add(url.href);const file=new URL(url);file.search='';if(!file.pathname.endsWith('.js'))return;const key=file.href;if(!files.has(key))files.set(key,[]);files.get(key).push(url.search);const source=readFileSync(file,'utf8');for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)['"](\.[^'"]+)['"]/g))visit(match[1],url)}roots.forEach(r=>visit(r));return files}
+const roots=['./boot.js',...['main','workflow','features'].flatMap(key=>(manifest.match(new RegExp('data-'+key+'="([^"]+)"'))?.[1]||'').split(',').filter(Boolean))];
+test('início não carrega as áreas pesadas nem o seletor de setores aposentado',()=>{const files=graph(roots);for(const name of ['admin','reports','stock','agenda','sector-switcher'])assert.ok(!files.has(new URL(name+'.js',base).href),name);const bytes=[...files.keys()].reduce((n,path)=>n+statSync(new URL(path)).size,0);assert.ok(bytes<700000,'Orçamento de JavaScript inicial ultrapassado: '+bytes)});
+test('cada módulo tem uma única identidade mesmo após abrir as áreas adicionais',()=>{const loader=readFileSync(new URL('../src/area-loader.js',import.meta.url),'utf8'),deferred=[...loader.matchAll(/['"](\.\/[^'"]+\.js\?[^'"]+)['"]/g)].map(m=>m[1]),files=graph([...roots,...deferred]);assert.deepEqual([...files].filter(([path,versions])=>versions.length>1),[])});

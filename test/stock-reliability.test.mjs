@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -27,11 +28,11 @@ test('tela informa cache, falha do banco e oferece atualização manual',async()
   assert.match(supabase,/estoque\?on_conflict=id/);
   assert.match(supabase,/body:plan\.rows/);
   assert.match(supabase,/saved\.warning=/);
-  assert.match(html,/stock\.js\?v=20261105-1/);
+  assert.match(lazyManifest,/stock\.js\?v=20261202-1/);
   assert.match(html,/style\.css\?v=20261201-2/);
-  assert.match(worker,/supabase\.js\?v=20261201-3/);
+  assert.match(worker,/supabase\.js\?v=20261202-1/);
   assert.match(worker,/stock-save-plan\.js/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
   assert.match(style,/\.stock-summary/);
 });
 

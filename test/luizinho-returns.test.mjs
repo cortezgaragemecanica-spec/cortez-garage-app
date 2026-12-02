@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -41,7 +42,7 @@ test('janela pesquisa notas, permite escolher semana e mantém histórico',async
     readFile(new URL('../src/luizinho-returns.js',import.meta.url),'utf8'),
     readFile(new URL('../index.html',import.meta.url),'utf8')
   ]);
-  assert.match(index,/luizinho-returns\.js\?v=20261009-1/);
+  assert.match(lazyManifest,/luizinho-returns\.js\?v=20261202-1/);
   assert.match(source,/Buscar código ou descrição/);
   assert.match(source,/Crédito no acerto da semana/);
   assert.match(source,/Itens da devolução/);
