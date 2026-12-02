@@ -1,4 +1,4 @@
-import{getCurrentUser,getManagedUser}from'./supabase.js?v=20261201-1';
+import{getCurrentUser,getManagedUser}from'./supabase.js?v=20261201-2';
 import{canUseOrderRequestForms}from'./order-request-access.js?v=20261103-1';
 
 const requestAccess=()=>{const user=getCurrentUser();return canUseOrderRequestForms(user,getManagedUser(user.email))};

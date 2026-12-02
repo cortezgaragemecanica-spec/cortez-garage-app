@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 const source=await readFile(new URL('../src/supabase.js',import.meta.url),'utf8');
 const helpers=source.slice(source.indexOf('const PAYABLE_CATEGORIES='),source.indexOf('export async function readFinance('));
-const wrappers=source.slice(source.lastIndexOf('export async function saveFinanceRecord(')).replaceAll('export async','async');
+const wrappers=source.slice(source.lastIndexOf('export async function saveFinanceRecord('),source.indexOf('const outboxes=new Map()')).replaceAll('export async','async');
 function setup(){
  const calls=[];
  const ctx=vm.createContext({ELECTRICAL_SECTOR:false,ACTIVE_SECTOR:'mecanica',crypto:{randomUUID:()=> 'new-id'},OWNER_EMAIL:'owner',currentEmail:()=> 'owner',refreshSession:async()=>({access_token:'test'}),request:async(url,options)=>{calls.push({url,...options});return []},saveFinanceRecordBase:async r=>{calls.push({insert:r});return r},updateFinanceRecordBase:async(id,r)=>{calls.push({update:r});return {id,...r}}});

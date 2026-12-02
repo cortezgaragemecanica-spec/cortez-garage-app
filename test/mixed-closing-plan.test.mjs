@@ -6,15 +6,15 @@ test('fechamento gera plano único e atômico, com valores e comissões no setor
  const storage=new Map(),user={id,email:'cortezgaragemecanica@gmail.com',user_metadata:{device_id:'test'}};
  globalThis.localStorage={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)};
  localStorage.setItem('cortez-garage-supabase-session-v1',JSON.stringify({user,access_token:'test',refresh_token:'test',expires_at:Date.now()/1000+3600}));localStorage.setItem('cortez-garage-device-id-v1','test');
- let submitted=null,financialWrites=0;
+ let submitted=null,financialWrites=0,failClosing=false;
  globalThis.fetch=async(url,options={})=>{
   const path=new URL(url).pathname;
-  if(path.endsWith('/rpc/aplicar_fechamento_setores')){submitted=JSON.parse(options.body);return Response.json(submitted.p_plan.filter(op=>op.method==='POST').map(op=>({...op.body,id:crypto.randomUUID()})))}
+  if(path.endsWith('/rpc/aplicar_fechamento_os_seguro')){if(failClosing)return Response.json({message:'Falha transacional simulada'},{status:400});submitted=JSON.parse(options.body);return Response.json({order:{id,numero:205,total:order.total,status:'Entregue',dados_extras:{budget:order.budget,closingReceipt:submitted.p_receipt}},records:submitted.p_plan.filter(op=>op.method==='POST').map(op=>({...op.body,id:crypto.randomUUID()}))})}
   if(path.includes('lancamentos_financeiros')){if(options.method&&options.method!=='GET')financialWrites++;return Response.json([])}
   if(path.endsWith('/ordens_servico')||path.endsWith('/ae_ordens_servico'))return Response.json([{id,dados_extras:{budget:order.budget}}]);
   throw Error('Unexpected '+path);
  };
- const{recordOrderDelivery}=await import('../src/supabase.js?mixed-plan-test');
+ const{recordOrderDelivery,readOrderDrafts,retryOrderDraft}=await import('../src/supabase.js?mixed-plan-test');
  await recordOrderDelivery(structuredClone(order),'Mercado Livre',null,{installments:1});
  assert.equal(financialWrites,0);assert.equal(submitted.p_order_id,id);assert.equal(submitted.p_receipt.receivedNow,1000);
  const cash=submitted.p_plan.filter(op=>op.body.categoria==='Fluxo de caixa'),commissions=submitted.p_plan.filter(op=>op.body.categoria==='Comissões');
@@ -22,6 +22,7 @@ test('fechamento gera plano único e atômico, com valores e comissões no setor
  assert.equal(cash.find(op=>op.sector==='mecanica').body.valor,389.2);assert.equal(cash.find(op=>op.sector==='auto_eletrica').body.valor,583.8);
  assert.equal(commissions.find(op=>op.sector==='mecanica').body.valor,150);assert.equal(commissions.find(op=>op.sector==='auto_eletrica').body.valor,200);
 
+ failClosing=true;const retryOrder=structuredClone(order);await assert.rejects(recordOrderDelivery(retryOrder,'Pix BB'),/Falha transacional/);assert.equal(retryOrder.status,'Pronto para entrega');assert.equal(financialWrites,0);const pending=(await readOrderDrafts()).find(entry=>entry.kind==='closing');assert.ok(pending);assert.equal(pending.order._pendingClosing.paymentType,'Pix BB');failClosing=false;await retryOrderDraft(pending);assert.equal((await readOrderDrafts()).filter(entry=>entry.kind==='closing').length,0);
  assert.ok(commissions.find(op=>op.sector==='auto_eletrica').body.referencia.endsWith('-servico-2'));
  for(const [payment,expected] of [['Cartão máquina Cielo · Débito',975],['Cartão máquina Mercado Livre · Crédito',900],['Cartão máquina Rede Card (Luizinho) · Crédito',950]]){
   const current=structuredClone(order);current.payment=payment.split(' · ')[0];

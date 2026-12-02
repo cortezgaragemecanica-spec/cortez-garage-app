@@ -4,11 +4,11 @@ import{readFile}from'node:fs/promises';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
 
-test('salvamento usa a versão recém-lida e tenta novamente sem falso conflito',async()=>{
+test('salvamento compara os campos e mantém a condição de versão nas novas tentativas',async()=>{
   const source=await read('src/supabase.js');
   assert.match(source,/const expected=row\?\.atualizado_em\|\|''/);
   assert.match(source,/async function patchOrderRow/);
-  assert.match(source,/const latest=await findOrderRow\(token,order\)/);
+  assert.match(source,/current=await findOrderRow\(token,order\)/);
   assert.doesNotMatch(source,/A O\.S\. #[^`]+foi alterada em outro aparelho\. Reabra a O\.S\. e salve novamente/);
 });
 

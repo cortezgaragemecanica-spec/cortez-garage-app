@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Teste isolado de rascunhos</title><body><h1>Teste isolado de persistência das O.S.</h1><p id="result">Executando…</p><a id="reload" href="?phase=reopen" hidden>Recarregar e conferir recuperação</a><script type="module">
+import{createOrderOutbox,createIndexedOrderMirror}from'../../src/order-outbox.js';
+const result=document.querySelector('#result'),assert=(condition,message)=>{if(!condition)throw Error(message)};
+try{
+ const reopen=new URLSearchParams(location.search).get('phase')==='reopen';
+ let namespace=sessionStorage.getItem('order-test-namespace');if(!reopen){namespace='isolated-browser-test-'+crypto.randomUUID();sessionStorage.setItem('order-test-namespace',namespace)}
+ assert(namespace,'Identificador do teste ausente');
+ const outbox=createOrderOutbox({storage:localStorage,mirror:createIndexedOrderMirror(),namespace,writer:reopen?'reopened-page':'initial-page'});
+ if(!reopen){
+  const order={id:'isolated-order-a',number:'TESTE',diagnosis:'Diagnóstico longo '.repeat(400),services:'Observação preservada',budget:{parts:[{description:'Peça fictícia',value:30}],services:[{description:'Serviço fictício',value:100}]},total:130};
+  const old=await outbox.stage(order,'values');order.services='Nova observação preservada';const latest=await outbox.stage(order,'values');await outbox.stage({...order,id:'isolated-order-b'},'values');await outbox.confirm(old);
+  const entries=await outbox.list();assert(entries.length===2,'Confirmação antiga apagou pendência');assert(entries.some(e=>e.revision===latest.revision),'Digitação nova desapareceu');
+  const prefix='cortez-order-draft-v1:'+encodeURIComponent(namespace)+':';for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key);
+  result.textContent='ETAPA 1 PASSOU. Cache rápido removido somente para este teste. Recarregue para conferir o IndexedDB.';document.querySelector('#reload').hidden=false;
+ }else{
+  const entries=await outbox.list();assert(entries.length===2,'IndexedDB não recuperou as duas O.S.');assert(entries[0].order.diagnosis.length>1000,'Descrição longa não recuperada');assert(entries[0].order.budget.services[0].value===100,'Serviço perdido');assert(entries[0].order.services==='Nova observação preservada','Observação perdida');
+  await outbox.confirm(entries[1]);assert((await outbox.list()).length===1,'Confirmar uma O.S. apagou outra');await outbox.remove(entries[0]);assert((await outbox.list()).length===0,'Pendência de teste não foi limpa');sessionStorage.removeItem('order-test-namespace');
+  result.textContent='PASSOU. IndexedDB recuperou textos, peças e serviços após recarregar. Confirmação por O.S. validada. Nenhuma pendência fictícia permaneceu.';
+ }
+}catch(error){result.textContent='FALHOU: '+error.message;console.error(error)}
+</script></body></html>

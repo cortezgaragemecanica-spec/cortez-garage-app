@@ -28,10 +28,10 @@ test('tela informa cache, falha do banco e oferece atualização manual',async()
   assert.match(supabase,/body:plan\.rows/);
   assert.match(supabase,/saved\.warning=/);
   assert.match(html,/stock\.js\?v=20261105-1/);
-  assert.match(html,/style\.css\?v=20261126-4/);
-  assert.match(worker,/supabase\.js\?v=20261201-1/);
+  assert.match(html,/style\.css\?v=20261201-2/);
+  assert.match(worker,/supabase\.js\?v=20261201-2/);
   assert.match(worker,/stock-save-plan\.js/);
-  assert.match(worker,/cortez-garage-v347-user-removal/);
+  assert.match(worker,/cortez-garage-v348-order-safety/);
   assert.match(style,/\.stock-summary/);
 });
 
