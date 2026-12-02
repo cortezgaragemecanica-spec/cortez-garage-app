@@ -46,19 +46,17 @@ test('sábado continua no mesmo fechamento mesmo quando a parte de sexta já foi
   assert.deepEqual(plan.fullIds,['sabado-novo']);
 });
 
-test('agenda e banco aplicam sábado somente a Gustavo e Tony',async()=>{
+test('banco mantém a semana de comissões, com a agenda aposentada',async()=>{
   const[agenda,enhancements,supabase,sql,index,worker]=await Promise.all([
     'src/agenda.js','src/agenda-enhancements.js','src/supabase.js','supabase/comissoes-sabado-gustavo-tony.sql','index.html','public/sw.js'
   ].map(read));
-  assert.match(agenda,/Array\.from\(\{length:6\}/);
-  assert.match(agenda,/mechanicsForDay/);
-  assert.match(agenda,/Gustavo e Tony também aos sábados/);
-  assert.match(enhancements,/mechanicWorksOnDate/);
+  assert.match(agenda,/desativada permanentemente/);
+  assert.doesNotMatch(enhancements,/setInterval|agendamentos/);
   assert.match(supabase,/applyMechanicCommissionWeeks/);
   assert.match(sql,/nome in \('gustavo', 'tony'\)/);
   assert.match(sql,/sexta às 17h até sábado às 18h/);
   assert.match(sql,/periodo_segunda_sabado/);
   assert.match(sql,/Sábado é exclusivo das agendas de Gustavo e Tony/);
-  assert.match(lazyManifest,/agenda\.js\?v=20261202-1/);
-  assert.match(worker,/cortez-garage-v350-clean-start/);
+  assert.doesNotMatch(lazyManifest,/agenda\.js/);
+  assert.match(worker,/cortez-garage-v351-registrations/);
 });

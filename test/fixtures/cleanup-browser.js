@@ -4,7 +4,7 @@ const fakeUser={id:'11111111-1111-4111-8111-111111111111',email:new URLSearchPar
 localStorage.setItem('cortez-garage-device-id-v1','cleanup-test');
 localStorage.setItem('cortez-garage-supabase-session-v1',JSON.stringify({user:fakeUser,access_token:'isolated-test',refresh_token:'isolated-test',expires_at:4102444800}));
 localStorage.setItem('cortez-garage-supabase-migration-v1','test');
-const originalFetch=window.fetch.bind(window),fakeRows={clientes:[],veiculos:[],ordens_servico:[],mecanicos:[{id:'22222222-2222-4222-8222-222222222222',nome:'Gustavo',ativo:true}],sincronizacao:[],estoque:[],lancamentos_financeiros:[],agendamentos:[]};
+const originalFetch=window.fetch.bind(window),fakeRows={clientes:[{id:'33333333-3333-4333-8333-333333333333',nome:'José Pesquisa',telefone:'(45) 99999-1000',cpf:'123.456.789-00',endereco:'Rua Teste'}],veiculos:[{id:'44444444-4444-4444-8444-444444444444',cliente_id:'33333333-3333-4333-8333-333333333333',placa:'ABC1D23',modelo:'Citroën C3',ano:'2019',cor:'Azul'}],ordens_servico:[],mecanicos:[{id:'22222222-2222-4222-8222-222222222222',nome:'Gustavo',ativo:true}],sincronizacao:[],estoque:[],lancamentos_financeiros:[],agendamentos:[]};
 window.cleanupTestRequests=[];
 window.fetch=async(input,options={})=>{
  const url=new URL(input,location.href);if(url.origin===location.origin)return originalFetch(input,options);

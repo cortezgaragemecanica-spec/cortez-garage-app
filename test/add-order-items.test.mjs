@@ -42,7 +42,7 @@ test('Kauã mantém as permissões específicas e usa o salvamento completo de O
   assert.match(supabase,/migrations\.gustavoFullOrders20261031/);
   assert.match(supabase,/dados:\{\.\.\.current\?\.dados,users:normalized/);
   assert.match(admin,/addOrderItems:'Adicionar peças e serviços com valores'/);
-  assert.match(admin,/Sem agenda individual/);
+  assert.match(admin,/Sem mecânico vinculado/);
   assert.doesNotMatch(admin,/if\(email!==FINANCE_EMAIL&&!agenda\)/);
   assert.match(access,/function restricted\(\)\{return!canSaveOrders\(\)\}/);
   assert.doesNotMatch(access,/if\(save&&!owner\)save\.remove\(\)/);
