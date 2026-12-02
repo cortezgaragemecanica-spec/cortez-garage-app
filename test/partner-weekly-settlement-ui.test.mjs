@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -49,9 +50,9 @@ test('acerto semanal usa cartões fluidos no desktop sem tabela horizontal corta
   assert.match(style,/\.settlement-partner-result\{[^}]*display:grid/);
   assert.match(style,/@media\(max-width:1180px\)\{\.partner-settlement-order footer\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/);
   assert.match(style,/@media\(max-width:760px\)[\s\S]*\.partner-settlement-breakdown\{grid-template-columns:1fr/);
-  assert.match(index,/admin\.js\?v=20261201-1/);
+  assert.match(lazyManifest,/admin\.js\?v=20261202-1/);
   assert.match(index,/style\.css\?v=20261201-2/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
 });
 
 test('PDF do acerto semanal usa lista própria com fundo branco',async()=>{

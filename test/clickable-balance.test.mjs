@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -39,10 +40,10 @@ test('cartão e sinais positivos e negativos possuem destaque visual',()=>{
 });
 
 test('publicação invalida os caches do módulo e do estilo',()=>{
-  assert.match(index,/admin\.js\?v=20261201-1/);
+  assert.match(lazyManifest,/admin\.js\?v=20261202-1/);
   assert.match(index,/style\.css\?v=20261201-2/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
-  assert.match(worker,/admin\.js\?v=20261201-1/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
+  assert.match(worker,/admin\.js\?v=20261202-1/);
   assert.match(worker,/style\.css\?v=20261201-2&w=26/);
 });
 

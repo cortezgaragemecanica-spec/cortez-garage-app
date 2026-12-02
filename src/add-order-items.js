@@ -1,4 +1,4 @@
-import{calculateOrderTotals}from'./order-surcharge.js';
+import{calculateOrderTotals}from'./order-surcharge.js?v=20261017-1';
 
 const number=value=>Number(value)||0;
 const text=value=>String(value||'').trim();

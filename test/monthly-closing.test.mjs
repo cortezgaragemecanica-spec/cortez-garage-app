@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -45,7 +46,7 @@ test('painel fica oculto até o clique no botão e permite trocar o mês',async(
   assert.match(admin,/exportReportPdf\(popup\.querySelector\('\.monthly-closing-body'\)/);
   for(const label of['O.S. entregues','Clientes novos','Ticket médio','Valor total faturado','Lucro total','Lucro líquido','Carros executados','Faturamento','Lucro','Compras por fornecedor','Lucro nas peças','Lucro na mão de obra','Comissões dos sócios','Pagamentos recebidos'])assert.ok(admin.includes(label));
   assert.match(index,/monthly-closing\.css\?v=20261001-1/);
-  assert.match(index,/admin\.js\?v=20261201-1/);
+  assert.match(lazyManifest,/admin\.js\?v=20261202-1/);
   assert.match(style,/monthly-closing-popup/);
 });
 

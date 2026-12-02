@@ -1,4 +1,4 @@
-import{calculateOrderTotals}from'./order-surcharge.js';
+import{calculateOrderTotals}from'./order-surcharge.js?v=20261017-1';
 
 const money=value=>Math.round((Number(value)||0)*100)/100;
 const activePartsTotal=parts=>money(parts.filter(item=>!item?.refused).reduce((sum,item)=>sum+Math.max(1,Number(item?.quantity)||1)*(Number(item?.value)||0),0));

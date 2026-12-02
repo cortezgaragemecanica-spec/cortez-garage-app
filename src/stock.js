@@ -1,5 +1,5 @@
 import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
-import{canManageLuizinhoNotes,getCurrentUser,readStock,readSupplierSettlements,saveStockItems}from'./supabase.js?v=20261201-3';
+import{canManageLuizinhoNotes,getCurrentUser,readStock,readSupplierSettlements,saveStockItems}from'./supabase.js?v=20261202-1';
 import{paginate,pagerHtml}from'./pagination.js?v=20260930-1';
 import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 
@@ -85,7 +85,7 @@ function wireForm(){
 function renderCurrentView(){if(stockView==='physical')renderPhysical();else if(stockView==='purchases')renderPurchases();else renderBalance()}
 function selectView(view){if(view==='purchases'&&!canManageLuizinhoNotes())view='physical';if(view==='balance'&&!isOwner())view='physical';stockView=view;stockSearch='';stockPageNumber=1;$('#content').innerHTML=stockShell();wireTabs();if(view==='purchases')loadPurchases();else{renderCurrentView();if(!stock.length)loadStock()}}
 function wireTabs(){document.querySelectorAll('[data-stock-view]').forEach(button=>button.onclick=()=>selectView(button.dataset.stockView))}
-function openStock(){editingStockId='';document.dispatchEvent(new CustomEvent('cortez:section-opened',{detail:'stock'}));document.querySelectorAll('[data-route],.stock-route').forEach(button=>button.classList.remove('active'));document.querySelectorAll('.stock-route').forEach(button=>button.classList.add('active'));$('header h1').textContent='Estoque';$('#content').innerHTML=stockShell();wireTabs();renderCurrentView();if(stockView==='purchases')loadPurchases();else loadStock()}
+export function openStock(){editingStockId='';document.dispatchEvent(new CustomEvent('cortez:section-opened',{detail:'stock'}));document.querySelectorAll('[data-route],.stock-route').forEach(button=>button.classList.remove('active'));document.querySelectorAll('.stock-route').forEach(button=>button.classList.add('active'));$('header h1').textContent='Estoque';$('#content').innerHTML=stockShell();wireTabs();renderCurrentView();if(stockView==='purchases')loadPurchases();else loadStock()}
 function installNav(){const nav=document.querySelector('aside nav');if(nav&&!nav.querySelector('.stock-route')){const button=document.createElement('button');button.className='stock-route';button.innerHTML='<i>▦</i>Estoque';button.onclick=openStock;nav.append(button)}const mobile=document.querySelector('.mobile-nav');if(mobile&&!mobile.querySelector('.stock-route')){const button=document.createElement('button');button.className='stock-route';button.innerHTML='<i>▦</i><span>Estoque</span>';button.onclick=openStock;mobile.append(button)}}
 
 onUiUpdated(installNav);

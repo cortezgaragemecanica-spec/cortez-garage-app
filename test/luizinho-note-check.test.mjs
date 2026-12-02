@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -25,7 +26,7 @@ test('acerto mostra progresso e permite conferir cada nota',async()=>{
   assert.match(admin,/comparada com a nota do fornecedor/);
   assert.match(style,/\.luizinho-check-summary/);
   assert.match(style,/\.luizinho-note-checked/);
-  assert.match(index,/admin\.js\?v=20261201-1/);
+  assert.match(lazyManifest,/admin\.js\?v=20261202-1/);
   assert.match(index,/style\.css\?v=20261201-2&amp;w=26/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
 });

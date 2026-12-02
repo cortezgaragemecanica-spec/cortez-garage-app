@@ -20,13 +20,13 @@ test('mecânico salva diagnóstico e observação diretamente na O.S.',async()=>
   assert.match(supabase,/body=\{reclamacao:[\s\S]*diagnostico:[\s\S]*observacoes:/);
   assert.match(supabase,/export async function saveSupabase\(localDb\)[\s\S]*await writeDatabase\(session\.access_token,localDb\)/);
   assert.match(databasePermission,/usuario_tem_permissao\('editOrders'\)/);
-  assert.match(index,/order-review-requests\.js\?v=20261105-2/);
+  assert.match(index,/order-review-requests\.js\?v=20261202-1/);
 });
 
-test('entrega só muda o status depois da confirmação do caixa',async()=>{
-  const main=await read('src/main.js');
-  assert.match(main,/event\.stopImmediatePropagation\(\).*field\.value=order\.status/);
-  assert.match(main,/await recordOrderDelivery\(order,paymentType\);await updateOrderStatus\(order\.id,'Entregue'\)/);
+test('entrega usa somente o fechamento atual com confirmação do caixa',async()=>{
+ const workflow=await read('src/order-workflow.js'),main=await read('src/main.js');
+ assert.match(workflow,/await recordOrderDelivery\(order,terms.cashPayment,terms.credit,terms.card\);await updateOrderStatus\(order\.id,'Entregue'\)/);
+ assert.doesNotMatch(main,/deliveryCashPopup|processReadyStock/);
 });
 
 test('salvamento pendente sobrevive a reinício sem bloquear a leitura atual',async()=>{

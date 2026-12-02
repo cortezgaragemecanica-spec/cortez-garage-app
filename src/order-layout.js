@@ -1,4 +1,4 @@
-import{onUiUpdated}from'./ui-events.js';
+import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 
 const SECONDARY_ACTIONS=[
   'editOsIdentity',

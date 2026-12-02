@@ -1,6 +1,7 @@
+import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 import{matchesDisplayedOrder}from'./sector-context.js?v=20261201-2';
 import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
-import{getCurrentUser,saveTechnicalReport}from'./supabase.js?v=20261201-3';
+import{getCurrentUser,saveTechnicalReport}from'./supabase.js?v=20261202-1';
 
 const DB_KEY='cortez-garage-v1';
 const OWNER='cortezgaragemecanica@gmail.com';
@@ -36,5 +37,5 @@ async function generateTechnicalPdf(order,button){if(!order.technicalReport)retu
 
 function openTab(order){if(owner()&&order)tabShell(order,false)}
 function decorate(){if(!owner()){document.querySelector('#openTechnicalReport')?.remove();document.querySelectorAll('.technical-history-link').forEach(button=>button.remove());closeTab();return}const actions=document.querySelector('.os-head>div:last-child');if(actions&&!document.querySelector('#openTechnicalReport')){const button=document.createElement('button');button.id='openTechnicalReport';button.type='button';button.className='secondary';button.textContent='Emitir laudo técnico';button.onclick=()=>openTab(currentOrder());actions.insertBefore(button,document.querySelector('#print'))}document.querySelectorAll('.vehicle-history article').forEach(article=>{if(article.querySelector('.technical-history-link'))return;const number=article.querySelector('header b')?.textContent.match(/#(.+)/)?.[1]?.trim(),order=readDb()?.orders?.find(item=>matchesDisplayedOrder(item,number));if(!order?.technicalReport)return;const button=document.createElement('button');button.type='button';button.className='secondary technical-history-link';button.textContent='Laudo técnico salvo';button.onclick=event=>{event.stopPropagation();openTab(order)};article.append(button)})}
-new MutationObserver(decorate).observe(document.querySelector('#app'),{childList:true,subtree:true});
+onUiUpdated(decorate);
 decorate();

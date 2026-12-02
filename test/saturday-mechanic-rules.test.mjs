@@ -1,3 +1,4 @@
+const lazyManifest=await (await import('node:fs/promises')).readFile(new URL('../src/area-loader.js',import.meta.url),'utf8');
 import test from'node:test';
 import assert from'node:assert/strict';
 import{readFile}from'node:fs/promises';
@@ -58,6 +59,6 @@ test('agenda e banco aplicam sábado somente a Gustavo e Tony',async()=>{
   assert.match(sql,/sexta às 17h até sábado às 18h/);
   assert.match(sql,/periodo_segunda_sabado/);
   assert.match(sql,/Sábado é exclusivo das agendas de Gustavo e Tony/);
-  assert.match(index,/agenda\.js\?v=20261105-2/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
+  assert.match(lazyManifest,/agenda\.js\?v=20261202-1/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
 });

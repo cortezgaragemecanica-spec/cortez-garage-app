@@ -13,8 +13,8 @@ test('fase 3 organiza a barra da O.S. sem remover as acoes principais',async()=>
   assert.match(layout,/actions\.insertBefore\(button,details\)/);
   assert.match(layout,/print:'Gerar PDF da ordem de serviço'/);
   assert.match(layout,/openClosing:'Abrir fechamento/);
-  assert.match(index,/order-layout\.js\?v=20261017-1/);
-  assert.match(worker,/order-layout\.js\?v=20261017-1/);
+  assert.match(index,/order-layout\.js\?v=20261202-1/);
+  assert.match(worker,/order-layout\.js\?v=20261202-1/);
 });
 
 test('fase 3 melhora toque, foco e leitura no celular',async()=>{
@@ -26,5 +26,5 @@ test('fase 3 melhora toque, foco e leitura no celular',async()=>{
   assert.match(style,/min-height:44px/);
   assert.match(style,/summary:focus-visible/);
   assert.match(index,/style\.css\?v=20261201-2&amp;w=26/);
-  assert.match(worker,/cortez-garage-v349-direct-status/);
+  assert.match(worker,/cortez-garage-v350-clean-start/);
 });
