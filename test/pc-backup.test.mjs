@@ -16,7 +16,7 @@ test('backup no computador usa download direto em vez do compartilhamento',()=>{
 });
 
 test('versão publicada inclui a correção do backup no PC',()=>{
-  assert.match(lazyManifest,/admin\.js\?v=20261203-1/);
-  assert.match(worker,/cortez-garage-v352-order-money/);
-  assert.match(worker,/admin\.js\?v=20261203-1/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-2/);
+  assert.match(worker,/cortez-garage-v353-pending-recheck/);
+  assert.match(worker,/admin\.js\?v=20261203-2/);
 });
