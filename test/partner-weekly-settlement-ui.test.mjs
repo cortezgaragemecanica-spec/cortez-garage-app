@@ -50,9 +50,9 @@ test('acerto semanal usa cartões fluidos no desktop sem tabela horizontal corta
   assert.match(style,/\.settlement-partner-result\{[^}]*display:grid/);
   assert.match(style,/@media\(max-width:1180px\)\{\.partner-settlement-order footer\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/);
   assert.match(style,/@media\(max-width:760px\)[\s\S]*\.partner-settlement-breakdown\{grid-template-columns:1fr/);
-  assert.match(lazyManifest,/admin\.js\?v=20261203-3/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-4/);
   assert.match(index,/style\.css\?v=20261202-2/);
-  assert.match(worker,/cortez-garage-v354-editor-queue/);
+  assert.match(worker,/cortez-garage-v355-confirmed-closing/);
 });
 
 test('PDF do acerto semanal usa lista própria com fundo branco',async()=>{

@@ -1,4 +1,4 @@
-import{normalizeOrderMoney}from'./order-money.js?v=20261203-3';
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-4';
 import{createTableReadCache}from'./table-read-cache.js?v=20261202-1';
 const databaseReadCache=createTableReadCache();
 import{createOrderOutbox,createIndexedOrderMirror}from'./order-outbox.js?v=20261201-2';

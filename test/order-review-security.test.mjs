@@ -20,12 +20,12 @@ test('mecânico salva diagnóstico e observação diretamente na O.S.',async()=>
   assert.match(supabase,/body=\{reclamacao:[\s\S]*diagnostico:[\s\S]*observacoes:/);
   assert.match(supabase,/export async function saveSupabase\(localDb\)[\s\S]*await writeDatabase\(session\.access_token,localDb\)/);
   assert.match(databasePermission,/usuario_tem_permissao\('editOrders'\)/);
-  assert.match(index,/order-review-requests\.js\?v=20261203-3/);
+  assert.match(index,/order-review-requests\.js\?v=20261203-4/);
 });
 
 test('entrega usa somente o fechamento atual com confirmação do caixa',async()=>{
  const workflow=await read('src/order-workflow.js'),main=await read('src/main.js');
- assert.match(workflow,/await recordOrderDelivery\(order,terms.cashPayment,terms.credit,terms.card\);await updateOrderStatus\(order\.id,'Entregue'\)/);
+ assert.match(workflow,/await recordOrderDelivery\(order,terms.cashPayment,terms.credit,terms.card\);order.status=/);
  assert.doesNotMatch(main,/deliveryCashPopup|processReadyStock/);
 });
 
