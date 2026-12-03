@@ -1,4 +1,4 @@
-import{normalizeOrderMoney}from'./order-money.js?v=20261203-1';
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-2';
 import{createTableReadCache}from'./table-read-cache.js?v=20261202-1';
 const databaseReadCache=createTableReadCache();
 import{createOrderOutbox,createIndexedOrderMirror}from'./order-outbox.js?v=20261201-2';
@@ -942,6 +942,6 @@ async function persistOrderDraft(entry,original=null){
 async function saveOrderDurably(order,kind){const entry=await stageOrderDraft(order,kind);return persistOrderDraft(entry,order)}
 export async function retryOrderDraft(entry){return persistOrderDraft(entry)}
 export async function discardOrderDraft(entry){return orderOutbox().remove(entry)}
-export async function flushOrderDrafts(orderId){const entries=(await readOrderDrafts()).filter(entry=>entry.kind!=='closing'&&(!orderId||entry.order.id===orderId));for(const entry of entries){if(entry.state==='conflict')throw new Error('Compare as versões pendentes desta O.S. antes de continuar.');await retryOrderDraft(entry)}return true}
+export async function flushOrderDrafts(orderId){const entries=(await readOrderDrafts()).filter(entry=>entry.kind!=='closing'&&(!orderId||entry.order.id===orderId));for(const entry of entries){await retryOrderDraft(entry)}return true}
 
 export async function readRegistrationDirectory(){const session=await refreshSession();if(!session?.access_token||!hasPermission('accessApp'))throw new Error('Entre no aplicativo para consultar os cadastros.');const sectors=actorAcrossSectors()?['mecanica','auto_eletrica']:[ACTIVE_SECTOR],groups=await Promise.all(sectors.map(async sector=>{const [clients,vehicles]=await Promise.all([readPages('/rest/v1/clientes?select=*&order=nome.asc',session.access_token,sector),readPages('/rest/v1/veiculos?select=*&order=placa.asc',session.access_token,sector)]);return{clients:clients.map(mapClient),vehicles:vehicles.map(mapVehicle)}}));return{clients:unique(groups.flatMap(group=>group.clients),item=>item.id),vehicles:unique(groups.flatMap(group=>group.vehicles),item=>item.id)}}
