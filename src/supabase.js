@@ -1,3 +1,4 @@
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-1';
 import{createTableReadCache}from'./table-read-cache.js?v=20261202-1';
 const databaseReadCache=createTableReadCache();
 import{createOrderOutbox,createIndexedOrderMirror}from'./order-outbox.js?v=20261201-2';
@@ -183,7 +184,7 @@ async function ensureOrderRow(token,order){
   if(row)return{row,created:false};
   const number=Number(order?.number);
   if(!order?.client||!order?.vehicle||!Number.isFinite(number)||number<1)throw new Error('A O.S. não existe no banco e não possui dados suficientes para recuperação.');
-  const user=getCurrentUser(),audit={id:user.id,email:user.email,name:user.name,deviceId:getDeviceId(),at:new Date().toISOString()},input=draftInputRow(order),sector=order.sourceSector||sourceSector(order.id)||ACTIVE_SECTOR;
+  const user=getCurrentUser(),audit={id:user.id,email:user.email,name:user.name,deviceId:getDeviceId(),at:new Date().toISOString()},input=normalizeOrderMoney(draftInputRow(order)),sector=order.sourceSector||sourceSector(order.id)||ACTIVE_SECTOR;
   row=await request('/rest/v1/rpc/criar_os_segura',{token,method:'POST',body:{p_setor:sector,p_cliente:order.client,p_veiculo:order.vehicle,p_row:{...input,id:uuid(order.id),numero:number,data_entrada:order.created||new Date().toISOString(),fotos:Array.isArray(order.photos)?order.photos:[],dados_extras:{...input.dados_extras,sector:order.sector||sector,signature:order.signature||'',client:order.client,vehicle:order.vehicle,createdBy:audit,updatedBy:audit}}}});
   if(!row?.id)throw new Error('O banco não confirmou a criação da O.S.');
   if(isUuid(order.id)&&row.id!==order.id)throw orderConflictError([{path:'identidade',local:order.number,remote:row.numero}],row);
@@ -197,6 +198,7 @@ function orderVersionCondition(order,row){
   return expected?`&atualizado_em=eq.${encodeURIComponent(expected)}`:'';
 }
 async function patchOrderRow(token,order,current,body,failureMessage){
+ body=normalizeOrderMoney(body);
  if(order.photosLoaded!==true)delete body.fotos;
  const base=order._saveBaseline||((order.remoteUpdatedAt&&order.remoteUpdatedAt===current.atualizado_em)?current:null);
  if(!base&&planOrderPatch(current,current,body).changes.length===0)return current;
@@ -212,6 +214,7 @@ async function patchOrderRow(token,order,current,body,failureMessage){
  throw orderConflictError([{path:'versão',base:base.atualizado_em,remote:current.atualizado_em}],current);
 }
 async function patchMixedOrder(token,order,current,body){
+ body=normalizeOrderMoney(body);
  if(order.photosLoaded!==true)delete body.fotos;
  const base=order._saveBaseline||((!order.remoteUpdatedAt||order.remoteUpdatedAt===current.atualizado_em)?current:null);
  if(!base)throw orderConflictError([{path:'versão'}],current);

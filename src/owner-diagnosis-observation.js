@@ -1,5 +1,5 @@
 import{onUiUpdated}from'./ui-events.js?v=20260930-1';
-import{getCurrentUser,getManagedUser}from'./supabase.js?v=20261202-2';
+import{getCurrentUser,getManagedUser}from'./supabase.js?v=20261203-1';
 import{canUseOrderRequestForms}from'./order-request-access.js?v=20261103-1';
 
 const requestAccess=()=>{const user=getCurrentUser();return canUseOrderRequestForms(user,getManagedUser(user.email))};

@@ -58,5 +58,5 @@ test('banco mantém a semana de comissões, com a agenda aposentada',async()=>{
   assert.match(sql,/periodo_segunda_sabado/);
   assert.match(sql,/Sábado é exclusivo das agendas de Gustavo e Tony/);
   assert.doesNotMatch(lazyManifest,/agenda\.js/);
-  assert.match(worker,/cortez-garage-v351-registrations/);
+  assert.match(worker,/cortez-garage-v352-order-money/);
 });
