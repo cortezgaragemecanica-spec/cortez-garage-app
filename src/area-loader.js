@@ -1,11 +1,11 @@
 import{createAreaLoader}from'./lazy-area-core.js?v=20261202-1';
 import{onUiUpdated}from'./ui-events.js?v=20260930-1';
-import{getCurrentUser,hasPermission,isGustavoUser}from'./supabase.js?v=20261203-3';
+import{getCurrentUser,hasPermission,isGustavoUser}from'./supabase.js?v=20261203-4';
 const definitions={
- admin:{label:'Administrativo',icon:'◆',modules:['./admin.js?v=20261203-3','./luizinho-returns.js?v=20261203-3'],open:'openAdmin'},
- stock:{label:'Estoque',icon:'▦',modules:['./stock.js?v=20261203-3'],open:'openStock'},
- reports:{label:'Relatórios',icon:'▥',modules:['./reports.js?v=20261203-3'],open:'openReports'},
- registrations:{label:'Cadastros',modules:['./registrations.js?v=20261203-3'],open:'openRegistrations',insideOrders:true}
+ admin:{label:'Administrativo',icon:'◆',modules:['./admin.js?v=20261203-4','./luizinho-returns.js?v=20261203-4'],open:'openAdmin'},
+ stock:{label:'Estoque',icon:'▦',modules:['./stock.js?v=20261203-4'],open:'openStock'},
+ reports:{label:'Relatórios',icon:'▥',modules:['./reports.js?v=20261203-4'],open:'openReports'},
+ registrations:{label:'Cadastros',modules:['./registrations.js?v=20261203-4'],open:'openRegistrations',insideOrders:true}
 };
 const load=createAreaLoader(definitions),owner=()=>getCurrentUser().email.toLowerCase()==='cortezgaragemecanica@gmail.com',allowed=name=>name!=='admin'||!isGustavoUser()&&(owner()||hasPermission('viewFinance'));
 let navigation=0,deepLink=false;
