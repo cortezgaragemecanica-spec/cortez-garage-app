@@ -1,7 +1,7 @@
 import{RECEIPT_METHODS,isCardMachine,machineSettlement}from'./receipt-methods.js?v=20261117-1';
 import{matchesDisplayedOrder}from'./sector-context.js?v=20261201-2';
 import{sectorStorage as localStorage}from'./sector-context.js?v=20261201-2';
-import{isGustavoUser,reverseDeliveredOrder,cancelOrderCommission,canAdministerRequests,canCloseOrders,canHandleRequestNotifications,deletePartRequest,finalizeOrderReady,getCurrentUser,getManagedUser,hasPermission,isKauaUser,markPartRequestSent,readOrderCommissions,readPartRequests,readStock,recordOrderAdvance,recordOrderCommissions,recordOrderDelivery,reopenReadyOrder,saveOrderProgress,saveOrderValues,savePartRequest,saveStockItems,updateOrderIdentity,updateOrderStatus,updatePartRequest}from'./supabase.js?v=20261202-2';
+import{isGustavoUser,reverseDeliveredOrder,cancelOrderCommission,canAdministerRequests,canCloseOrders,canHandleRequestNotifications,deletePartRequest,finalizeOrderReady,getCurrentUser,getManagedUser,hasPermission,isKauaUser,markPartRequestSent,readOrderCommissions,readPartRequests,readStock,recordOrderAdvance,recordOrderCommissions,recordOrderDelivery,reopenReadyOrder,saveOrderProgress,saveOrderValues,savePartRequest,saveStockItems,updateOrderIdentity,updateOrderStatus,updatePartRequest}from'./supabase.js?v=20261203-1';
 import{calculateOrderTotals}from'./order-surcharge.js?v=20261017-1';
 import{resolveOrderStockLinks}from'./order-stock-links.js?v=20261008-1';
 import{createInstallmentPlan,suggestedInstallmentDates}from'./order-installments.js?v=20260928-1';

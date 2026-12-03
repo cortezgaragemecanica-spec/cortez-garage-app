@@ -27,7 +27,7 @@ function upsert(table,items,conflict){
   const rows=Array.isArray(items)?items:[items],saved=[];
   for(const input of rows){
     const key=conflict||'id',index=tables[table].findIndex(row=>String(row[key])===String(input[key])),row={...(index>=0?tables[table][index]:{}),...clone(input)};
-    row.id||=randomUUID();row.atualizado_em=now();
+    if(table==='ordens_servico')for(const field of ['mao_obra','valor_pecas','desconto','total'])if(row[field]!=null)row[field]=Number(Number(row[field]).toFixed(2));row.id||=randomUUID();row.atualizado_em=now();
     if(index>=0)tables[table][index]=row;else tables[table].push(row);
     saved.push(clone(row));
   }
@@ -65,7 +65,7 @@ globalThis.fetch=async(input,options={})=>{
   }
   if(method==='PATCH'){
     const found=tables[table].filter(row=>matches(row,url.searchParams)),saved=[];
-    for(const row of found){Object.assign(row,clone(body),{atualizado_em:now()});saved.push(clone(row))}
+    for(const row of found){Object.assign(row,clone(body),{atualizado_em:now()});if(table==='ordens_servico')for(const field of ['mao_obra','valor_pecas','desconto','total'])if(row[field]!=null)row[field]=Number(Number(row[field]).toFixed(2));saved.push(clone(row))}
     return json(saved);
   }
   return json({message:'Método não simulado'},405);
@@ -119,4 +119,8 @@ test('descrições auxiliares financeiras são limitadas sem cortar a descriçã
 test('nova O.S. preserva rascunho em falha e cria uma única linha com número confirmado pelo banco',async()=>{
  signIn('cortezgaragemecanica@gmail.com');const api=await import('../src/supabase.js?creation-safe'),order=makeOrder(124),before=tables.ordens_servico.length;order.vehicle.plate='NEW1A23';failCreation=true;await assert.rejects(api.saveOrderValues(order),/Falha de conexão/);const draft=(await api.readOrderDrafts()).find(entry=>entry.order.id===order.id);assert.ok(draft);assert.equal(tables.ordens_servico.length,before);failCreation=false;const confirmed=await api.retryOrderDraft(draft);assert.notEqual(confirmed.number,'0124');assert.equal(tables.ordens_servico.length,before+1);assert.equal(tables.clientes.find(row=>row.id===order.client.id).nome,order.client.name);assert.equal(tables.veiculos.find(row=>row.id===order.vehicle.id).placa,'NEW1A23');
  const reopened=(await api.readSupabase()).orders.find(item=>item.id===order.id);for(const field of ['complaint','diagnosis','notes','mechanic','labor','partsValue','total','payment','status'])assert.deepEqual(reopened[field],order[field]);for(const [key,value]of Object.entries(order.budget))assert.deepEqual(reopened.budget[key],value);reopened.notes='Atualizado na mesma O.S.';await api.saveOrderValues(reopened);assert.equal(tables.ordens_servico.length,before+1);assert.equal(tables.ordens_servico.find(row=>row.id===order.id).observacoes,reopened.notes);assert.equal((await api.readOrderDrafts()).filter(entry=>entry.order.id===order.id).length,0);
+});
+
+test('O.S. 0269 confirma mão de obra mesmo quando a soma das peças contém resíduo binário',async()=>{
+ signIn('cortezgaragemecanica@gmail.com');const api=await import('../src/supabase.js?money-0269'),order=makeOrder(269);order.budget.parts=[{description:'Cavalete de água',quantity:1,value:113.85},{description:'Aditivo',quantity:2,value:18.63}];order.partsValue=113.85+2*18.63;order.labor=0;order.surchargeRate=0;order.total=151.11;order.budget.partsTotal=order.partsValue;order.budget.services=[{description:'Troca do cavalete',mechanic:'Gustavo',value:0,commissionRate:.5}];order.budget.servicesTotal=0;order.budget.total=151.11;await api.saveOrderValues(order);order.labor=180;order.total=331.11;order.budget.services[0].value=180;order.budget.servicesTotal=180;order.budget.total=331.11;order.partsValue=113.85+2*18.63;await api.saveOrderValues(order);const saved=(await api.readSupabase()).orders.find(item=>item.id===order.id);assert.equal(saved.labor,180);assert.equal(saved.partsValue,151.11);assert.equal(saved.total,331.11);assert.equal(saved.budget.services[0].value,180);assert.equal(tables.ordens_servico.filter(row=>row.id===order.id).length,1);assert.equal((await api.readOrderDrafts()).filter(entry=>entry.order.id===order.id).length,0);
 });

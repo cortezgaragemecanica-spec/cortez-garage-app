@@ -1,4 +1,4 @@
-import{readRegistrationDirectory}from'./supabase.js?v=20261202-2';
+import{readRegistrationDirectory}from'./supabase.js?v=20261203-1';
 import{registrationRows,searchRegistrations}from'./registration-search.js?v=20261202-2';
 import{paginate}from'./pagination.js?v=20260930-1';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
