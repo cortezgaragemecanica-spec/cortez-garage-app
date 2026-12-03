@@ -1,4 +1,4 @@
-import{normalizeOrderMoney}from'./order-money.js?v=20261203-2';
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-3';
 import{createTableReadCache}from'./table-read-cache.js?v=20261202-1';
 const databaseReadCache=createTableReadCache();
 import{createOrderOutbox,createIndexedOrderMirror}from'./order-outbox.js?v=20261201-2';
@@ -47,10 +47,10 @@ const request=async(path,options={})=>{const table=responseTable(path);if((optio
 async function readPages(path,token,sector){const rows=[],separator=path.includes('?')?'&':'?';for(let offset=0;;offset+=1000){const page=await request(`${path}${separator}limit=1000&offset=${offset}`,{token,sector});rows.push(...page);if(page.length<1000)break}return rows}
 const clean=value=>String(value||'').trim();
 const sectorMasterIds=new Set();
-const orderMutationQueues=new Map(),latestLocalOrderVersions=new Map(),latestLocalOrderRows=new Map();
-const orderMutationKey=order=>clean(order?.id)||`numero:${clean(order?.number)}`;
+const orderMutationQueues=new Map(),latestLocalOrderVersions=new Map(),latestLocalOrderRows=new Map(),latestLocalOrderEdits=new Map();
+const orderMutationKey=order=>[currentEmail(),order?.sourceSector||sourceSector(order?.id)||ACTIVE_SECTOR,clean(order?.id)||`numero:${clean(order?.number)}`].join(':');
 function queueOrderMutation(order,operation){
-  const key=orderMutationKey(order),previous=orderMutationQueues.get(key),queued=Promise.resolve(previous).catch(()=>{}).then(()=>{if(previous){const latest=latestLocalOrderVersions.get(key);if(latest)order.remoteUpdatedAt=latest;order._precedingLocalRow=latestLocalOrderRows.get(key)}return operation()});
+  const key=orderMutationKey(order),previous=orderMutationQueues.get(key),queued=Promise.resolve(previous).catch(()=>{}).then(()=>{if(previous||(Number.isFinite(order._draftEditedAt)&&Number.isFinite(latestLocalOrderEdits.get(key))&&order._draftEditedAt>latestLocalOrderEdits.get(key))){const latest=latestLocalOrderVersions.get(key);if(latest)order.remoteUpdatedAt=latest;order._precedingLocalRow=latestLocalOrderRows.get(key)}return operation()});
   let completed;completed=queued.finally(()=>{if(orderMutationQueues.get(key)===completed)orderMutationQueues.delete(key)});orderMutationQueues.set(key,completed);return completed
 }
 export const compactFinanceDescription=(value,maxLength=240)=>{const text=clean(value),limit=Math.max(1,Number(maxLength)||240);if(text.length<=limit)return text;if(limit===1)return'…';return`${text.slice(0,limit-1).trimEnd()}…`};
@@ -225,7 +225,7 @@ async function patchMixedOrder(token,order,current,body){
  }
  throw orderConflictError([{path:'versão'}],current);
 }
-function acceptOrderVersion(order,row){order._saveBaseline=JSON.parse(JSON.stringify(row));delete order._precedingLocalRow;latestLocalOrderRows.set(orderMutationKey(order),order._saveBaseline);const version=row?.atualizado_em||order.remoteUpdatedAt||order.updatedAt;order.updatedAt=version||order.updatedAt;order.remoteUpdatedAt=version||order.remoteUpdatedAt;if(version)latestLocalOrderVersions.set(orderMutationKey(order),version);return order}
+function acceptOrderVersion(order,row){order._saveBaseline=JSON.parse(JSON.stringify(row));delete order._precedingLocalRow;latestLocalOrderRows.set(orderMutationKey(order),order._saveBaseline);if(Number.isFinite(order._draftEditedAt))latestLocalOrderEdits.set(orderMutationKey(order),order._draftEditedAt);const version=row?.atualizado_em||order.remoteUpdatedAt||order.updatedAt;order.updatedAt=version||order.updatedAt;order.remoteUpdatedAt=version||order.remoteUpdatedAt;if(version)latestLocalOrderVersions.set(orderMutationKey(order),version);return order}
 
 export async function syncSupabase(localDb){const session=await refreshSession();if(!session?.access_token)throw new Error('Sessão expirada');let remote=await readDatabase(session.access_token);const firstMigration=!localStorage.getItem(MIGRATION_KEY);if(!firstMigration)return remote;if(!canManageServices()){localStorage.setItem(MIGRATION_KEY,new Date().toISOString());return remote}const localClients=unique(localDb.clients||[],item=>clean(item.phone)||clean(item.name).toLowerCase()),localVehicles=unique(localDb.vehicles||[],item=>clean(item.plate).toUpperCase()),localOrders=unique(localDb.orders||[],orderKey),merged={clients:merge(localClients,remote.clients||[],item=>clean(item.phone)||clean(item.name).toLowerCase()),vehicles:merge(localVehicles,remote.vehicles||[],item=>clean(item.plate).toUpperCase()),orders:merge(localOrders,remote.orders||[],orderKey),counter:Math.max(Number(localDb.counter||1),Number(remote.counter||1))};await writeDatabase(session.access_token,merged);localStorage.setItem(MIGRATION_KEY,new Date().toISOString());return readDatabase(session.access_token)}
 export async function readSupabase(){const session=await refreshSession();if(!session?.access_token)throw new Error('Sessão expirada');return readDatabase(session.access_token)}
