@@ -33,10 +33,10 @@ test('status das contas a pagar considera o mês do vencimento',()=>{
 });
 
 test('versões publicadas invalidam cache do módulo e do estilo',()=>{
-  assert.match(lazyManifest,/admin\.js\?v=20261203-4/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-5/);
   assert.match(index,/style\.css\?v=20261202-2/);
-  assert.match(worker,/cortez-garage-v355-confirmed-closing/);
-  assert.match(worker,/admin\.js\?v=20261203-4/);
+  assert.match(worker,/cortez-garage-v356-gustavo-floor/);
+  assert.match(worker,/admin\.js\?v=20261203-5/);
   assert.match(worker,/style\.css\?v=20261202-2&w=26/);
 });
 

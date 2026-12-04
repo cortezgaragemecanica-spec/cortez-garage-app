@@ -13,8 +13,8 @@ test('Enter avança os campos visíveis e inclui a peça no último campo',async
   assert.match(budget,/filter\(input=>input&&!input\.disabled&&!input\.closest\('\[hidden\]'\)\)/);
   assert.match(budget,/if\(next\)\{next\.focus\(\);next\.select\?\.\(\);return\}/);
   assert.match(budget,/modal\.querySelector\('#includePart'\)\.click\(\)/);
-  assert.match(html,/budget-order\.js\?v=20261203-4/);
-  assert.match(worker,/budget-order\.js\?v=20261203-4/);
-  assert.match(worker,/cortez-garage-v355-confirmed-closing/);
+  assert.match(html,/budget-order\.js\?v=20261203-5/);
+  assert.match(worker,/budget-order\.js\?v=20261203-5/);
+  assert.match(worker,/cortez-garage-v356-gustavo-floor/);
 });
 
