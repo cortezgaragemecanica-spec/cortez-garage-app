@@ -1,8 +1,8 @@
-import{normalizeOrderMoney}from'./order-money.js?v=20261203-5';
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-6';
 import{createTableReadCache}from'./table-read-cache.js?v=20261202-1';
 const databaseReadCache=createTableReadCache();
 import{createOrderOutbox,createIndexedOrderMirror}from'./order-outbox.js?v=20261201-2';
-import{planOrderPatch,orderConflictError,patchMatches,sameOrderValue,mergeConfirmedOrder,draftInputRow}from'./order-save-conflict.js?v=20261201-2';
+import{planOrderPatch,orderConflictError,patchMatches,sameOrderValue,mergeConfirmedOrder,draftInputRow,isOrderDraftConfirmed}from'./order-save-conflict.js?v=20261203-6';
 import{combineFinance,sectorsUnified}from'./sector-unification.js?v=20261126-2';
 import{machineSettlement,parseMachinePayment}from'./receipt-methods.js?v=20261117-1';
 import{allocateSectorAmount}from'./business-sectors.js';
@@ -936,7 +936,7 @@ async function persistOrderDraft(entry,original=null){
  if(entry.account&&entry.account!==currentEmail())throw new Error('Entre com o usuário que criou este rascunho para reenviá-lo.');const box=orderOutbox();
  const target=JSON.parse(JSON.stringify(entry.order));if(entry.kind==='closing'){const payment=target._pendingClosing;const result=await recordOrderDelivery(target,payment.paymentType,payment.credit,payment.card);await box.confirm(entry);return target}const operation=entry.kind==='text'?saveOrderTextFieldsNow:entry.kind==='progress'?saveOrderProgressNow:saveOrderValuesNow;
  rememberSector('ordens_servico',[target],target.sourceSector||sourceSector(target.id)||(target.sector==='auto_eletrica'?'auto_eletrica':ACTIVE_SECTOR));
- try{const saved=await queueOrderMutation(target,()=>{if(entry.account!==currentEmail())throw new Error('A sessão mudou. O rascunho foi preservado.');return operation(target)});const row=saved._saveBaseline,confirmed=mapOrder(row,[saved.client],[saved.vehicle],saved.sourceSector||ACTIVE_SECTOR);confirmed.signature=saved.signature;if(row.fotos===undefined){confirmed.photos=saved.photos;confirmed.photosLoaded=saved.photosLoaded}mergeConfirmedOrder(saved,entry.order,confirmed);if(original)mergeConfirmedOrder(original,entry.order,saved);await box.confirm(entry);return saved}
+ try{const saved=await queueOrderMutation(target,()=>{if(entry.account!==currentEmail())throw new Error('A sessão mudou. O rascunho foi preservado.');return operation(target)});const row=saved._saveBaseline,confirmed=mapOrder(row,[saved.client],[saved.vehicle],saved.sourceSector||ACTIVE_SECTOR);confirmed.signature=saved.signature;if(row.fotos===undefined){confirmed.photos=saved.photos;confirmed.photosLoaded=saved.photosLoaded}mergeConfirmedOrder(saved,entry.order,confirmed);if(original)mergeConfirmedOrder(original,entry.order,saved);await box.confirm(entry);await clearConfirmedOrderDrafts(row,target.sourceSector||ACTIVE_SECTOR);return saved}
  catch(error){await box.fail(entry,error);throw error}
 }
 async function saveOrderDurably(order,kind){const entry=await stageOrderDraft(order,kind);return persistOrderDraft(entry,order)}
@@ -945,3 +945,6 @@ export async function discardOrderDraft(entry){return orderOutbox().remove(entry
 export async function flushOrderDrafts(orderId){const entries=(await readOrderDrafts()).filter(entry=>entry.kind!=='closing'&&(!orderId||entry.order.id===orderId));for(const entry of entries){await retryOrderDraft(entry)}return true}
 
 export async function readRegistrationDirectory(){const session=await refreshSession();if(!session?.access_token||!hasPermission('accessApp'))throw new Error('Entre no aplicativo para consultar os cadastros.');const sectors=actorAcrossSectors()?['mecanica','auto_eletrica']:[ACTIVE_SECTOR],groups=await Promise.all(sectors.map(async sector=>{const [clients,vehicles]=await Promise.all([readPages('/rest/v1/clientes?select=*&order=nome.asc',session.access_token,sector),readPages('/rest/v1/veiculos?select=*&order=placa.asc',session.access_token,sector)]);return{clients:clients.map(mapClient),vehicles:vehicles.map(mapVehicle)}}));return{clients:unique(groups.flatMap(group=>group.clients),item=>item.id),vehicles:unique(groups.flatMap(group=>group.vehicles),item=>item.id)}}
+
+async function clearConfirmedOrderDrafts(row,sector){for(const entry of await readOrderDrafts())if((entry.order.sourceSector||'mecanica')===sector&&isOrderDraftConfirmed(entry,row))await orderOutbox().confirm(entry)}
+export async function reconcileOrderDrafts(){const seen=new Set();for(const entry of await readOrderDrafts()){if(entry.kind==='closing')continue;const sector=entry.order.sourceSector||'mecanica',key=sector+':'+entry.order.id;if(seen.has(key))continue;seen.add(key);try{const remote=await readApprovalOrder(entry.order.id,sector);if(remote?._saveBaseline)await clearConfirmedOrderDrafts(remote._saveBaseline,sector)}catch(error){console.warn('Conferência de pendências adiada:',error.message)}}return readOrderDrafts()}

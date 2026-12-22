@@ -61,7 +61,7 @@ test('reserva Nubank tem saldo próprio e não é classificada como dinheiro',()
  assert.match(admin,/<select id="financePopupAccount">\$\{ALL_CASH_ACCOUNTS/);
 });
 test('consulta elétrica não executa rotinas que modificam dados',()=>{
- const api=readFileSync(new URL('../src/supabase.js',import.meta.url),'utf8').split('export async function readElectricalArchive()')[1];
+ const api=readFileSync(new URL('../src/supabase.js',import.meta.url),'utf8').split('export async function readElectricalArchive()')[1].split('const outboxes=')[0];
  assert.match(api,/currentEmail\(\)!==OWNER_EMAIL/);
  assert.doesNotMatch(api,/method:\s*'(POST|PATCH|DELETE)'|reconcile|writeDatabase/);
  const switcher=readFileSync(new URL('../src/sector-switcher.js',import.meta.url),'utf8');
