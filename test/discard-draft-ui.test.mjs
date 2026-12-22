@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../src/order-save-status.js',import.meta.url),'utf8').split('\n').find(line=>line.includes("article.querySelector('.discard-draft').onclick=")).split('.onclick=')[1].trim().replace(/;$/,'');
+test('exclusão exige confirmação, atualiza contador e não sinaliza sucesso se armazenamento falha',async()=>{for(const scenario of ['cancel','success','failure']){let calls=0,removed=0,refreshed=0;const entry={key:'a',revision:'r',order:{number:'0318'}},message={},button={},list={children:[]},context={entry,list,confirm:()=>scenario!=='cancel',discardOrderDraft:async()=>{calls++},readOrderDrafts:async()=>scenario==='failure'?[entry]:[],article:{remove(){removed++},querySelector:()=>message},refresh:async()=>{refreshed++}};const handler=vm.runInNewContext('('+source+')',context);await handler({currentTarget:button});assert.equal(calls,scenario==='cancel'?0:1);assert.equal(removed,scenario==='success'?1:0);assert.equal(refreshed,scenario==='success'?1:0);if(scenario==='failure'){assert.match(message.textContent,/Não foi possível excluir/);assert.equal(button.disabled,false)}}});

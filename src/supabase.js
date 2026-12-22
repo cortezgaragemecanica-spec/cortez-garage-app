@@ -1,8 +1,8 @@
-import{normalizeOrderMoney}from'./order-money.js?v=20261203-6';
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-7';
 import{createTableReadCache}from'./table-read-cache.js?v=20261202-1';
 const databaseReadCache=createTableReadCache();
 import{createOrderOutbox,createIndexedOrderMirror}from'./order-outbox.js?v=20261201-2';
-import{planOrderPatch,orderConflictError,patchMatches,sameOrderValue,mergeConfirmedOrder,draftInputRow,isOrderDraftConfirmed}from'./order-save-conflict.js?v=20261203-6';
+import{planOrderPatch,orderConflictError,patchMatches,sameOrderValue,mergeConfirmedOrder,draftInputRow,isOrderDraftConfirmed}from'./order-save-conflict.js?v=20261203-7';
 import{combineFinance,sectorsUnified}from'./sector-unification.js?v=20261126-2';
 import{machineSettlement,parseMachinePayment}from'./receipt-methods.js?v=20261117-1';
 import{allocateSectorAmount}from'./business-sectors.js';
