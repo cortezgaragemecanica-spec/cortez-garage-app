@@ -1,3 +1,4 @@
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-6';
 const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
 const canonical=value=>{if(value===null||value===undefined||value==='')return null;if(Array.isArray(value))return value.map(canonical);if(typeof value==='object')return Object.fromEntries(Object.keys(value).sort().filter(key=>!['updatedBy','createdBy','updatedAt','atualizado_em'].includes(key)).map(key=>[key,canonical(value[key])]));return value};
 export const sameOrderValue=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
@@ -26,3 +27,5 @@ export function draftInputRow(order,kind='values'){
  const fields=kind==='text'?['services','parts']:kind==='progress'?[]:['services','parts','budget','surchargeRate','surchargePolicy','technicalReport','warranty','warrantyPayCommissions','advance','advances','advancePayment','advanceAt'];for(const key of fields)if(order[key]!==undefined)row.dados_extras[key]=order[key];return row;
 }
 export function resolveDraftFields(draft,remote,choices={}){const desired=draftInputRow(draft.order,draft.kind),plan=planOrderPatch(draft.order._saveBaseline||{},remote._saveBaseline,desired),resolved=clone(remote);for(const change of plan.changes){if(plan.conflicts.some(item=>item.path===change.path)&&choices[change.path]!=='local')continue;const key=change.path.startsWith('dados_extras.')?change.path.slice(13):orderFieldMap[change.path];if(key)resolved[key]=clone(change.local)}if(draft.kind==='closing')resolved._pendingClosing=clone(draft.order._pendingClosing);return{resolved,plan}}
+
+export function isOrderDraftConfirmed(entry,current){if(!current||entry.kind==='closing'||entry.order.id!==current.id)return false;const desired=normalizeOrderMoney(draftInputRow(entry.order,entry.kind)),base=entry.order._saveBaseline;return base?planOrderPatch(normalizeOrderMoney(base),normalizeOrderMoney(current),desired).changes.length===0:patchMatches(desired,normalizeOrderMoney(current))}

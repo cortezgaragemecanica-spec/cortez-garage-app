@@ -129,7 +129,7 @@ test('rascunho marcado como conflito é revalidado: diferenças reais preservada
  signIn('cortezgaragemecanica@gmail.com');const api=await import('../src/supabase.js?pending-ready'),order=makeOrder(270);order.budget.parts.forEach(part=>{part.stockMode='manual';delete part.stockId});await api.saveOrderValues(order);
  const stale=clone(order);stale.notes='Texto pendente';order.notes='Texto do outro aparelho';await api.saveOrderValues(order);await assert.rejects(api.saveOrderValues(stale),error=>error.code==='ORDER_CONFLICT');
  await assert.rejects(api.flushOrderDrafts(order.id),error=>error.code==='ORDER_CONFLICT');assert.equal(tables.ordens_servico.find(row=>row.id===order.id).observacoes,'Texto do outro aparelho');assert.equal((await api.readOrderDrafts()).find(entry=>entry.order.id===order.id).order.notes,'Texto pendente');
- order.notes='Texto pendente';await api.saveOrderTextFields(order);assert.ok((await api.readOrderDrafts()).some(entry=>entry.order.id===order.id&&entry.state==='conflict'));
+ order.notes='Texto pendente';await api.saveOrderTextFields(order);assert.equal((await api.readOrderDrafts()).some(entry=>entry.order.id===order.id&&entry.state==='conflict'),false);
  await api.flushOrderDrafts(order.id);assert.equal((await api.readOrderDrafts()).filter(entry=>entry.order.id===order.id).length,0);await api.finalizeOrderReady(order,[]);assert.equal(tables.ordens_servico.find(row=>row.id===order.id).status,'Pronto para entrega');
 });
 
@@ -137,4 +137,9 @@ test('snapshot capturado durante envio anterior aceita confirmação do mesmo ed
  signIn('cortezgaragemecanica@gmail.com');const api=await import('../src/supabase.js?editor-sequential'),order=makeOrder(271);await api.saveOrderValues(order);const first=clone(order),next=clone(order);first._draftEditedAt=100;first.notes='Primeira digitação';next._draftEditedAt=101;next.notes='Digitação posterior';await api.saveOrderValues(first);await api.saveOrderValues(next);assert.equal(tables.ordens_servico.find(row=>row.id===order.id).observacoes,'Digitação posterior');
  const old=clone(first);old._draftEditedAt=99;old.notes='Texto antigo';await assert.rejects(api.saveOrderValues(old),error=>error.code==='ORDER_CONFLICT');assert.equal(tables.ordens_servico.find(row=>row.id===order.id).observacoes,'Digitação posterior');
  const remote=clone(next);remote._draftEditedAt=102;remote.notes='Minha alteração nova';tables.ordens_servico.find(row=>row.id===order.id).observacoes='Outro aparelho';await assert.rejects(api.saveOrderValues(remote),error=>error.code==='ORDER_CONFLICT');assert.equal(tables.ordens_servico.find(row=>row.id===order.id).observacoes,'Outro aparelho');
+});
+
+test('conferência remove rascunho já resolvido em outro aparelho e preserva rascunho diferente',async()=>{
+ signIn('cortezgaragemecanica@gmail.com');const api=await import('../src/supabase.js?reconcile-pending'),order=makeOrder(272);await api.saveOrderValues(order);const draft=clone(order);draft.notes='Texto a confirmar';await api.stageOrderDraft(draft,'text');const row=tables.ordens_servico.find(item=>item.id===order.id);row.observacoes='Texto a confirmar';await api.reconcileOrderDrafts();assert.equal((await api.readOrderDrafts()).filter(entry=>entry.order.id===order.id).length,0);
+ draft.notes='Texto ainda não salvo';await api.stageOrderDraft(draft,'text');await api.reconcileOrderDrafts();assert.equal((await api.readOrderDrafts()).find(entry=>entry.order.id===order.id).order.notes,'Texto ainda não salvo');assert.equal(row.observacoes,'Texto a confirmar');
 });
