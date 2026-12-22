@@ -1,4 +1,4 @@
-import{normalizeOrderMoney}from'./order-money.js?v=20261203-6';
+import{normalizeOrderMoney}from'./order-money.js?v=20261203-7';
 const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
 const canonical=value=>{if(value===null||value===undefined||value==='')return null;if(Array.isArray(value))return value.map(canonical);if(typeof value==='object')return Object.fromEntries(Object.keys(value).sort().filter(key=>!['updatedBy','createdBy','updatedAt','atualizado_em'].includes(key)).map(key=>[key,canonical(value[key])]));return value};
 export const sameOrderValue=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
