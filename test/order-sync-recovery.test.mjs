@@ -8,7 +8,7 @@ test('nova O.S. só informa sucesso depois da confirmação do banco',async()=>{
   const main=await read('src/main.js');
   assert.match(main,/async function createOrder\(\)/);
   assert.match(main,/button\.textContent='Salvando no banco…'/);
-  assert.match(main,/db\.orders\.unshift\(o\);localStorage\.setItem\(DBKEY,JSON\.stringify\(db\)\);try\{await saveOrderValues\(o\)/);
+  assert.match(main,/db\.orders\.unshift\(o\);cacheEntry\(\);try\{await saveOrderValues\(o\)/);
   assert.match(main,/salva e confirmada no banco de dados/);
   assert.match(main,/ficou salva neste aparelho, mas o banco ainda não confirmou/);
   assert.match(main,/setTimeout\(\(\)=>saveOrderValues\(o\)/);
@@ -46,8 +46,8 @@ test('sincronização preserva envio antigo com falha e baixa a O.S. atual',asyn
 
 test('publicação invalida o cache dos módulos corrigidos',async()=>{
   const [index,worker]=await Promise.all([read('index.html'),read('public/sw.js')]);
-  assert.match(index,/main\.js\?v=20261203-7/);
-  assert.match(worker,/main\.js\?v=20261203-7/);
-  assert.match(worker,/supabase\.js\?v=20261203-7/);
-  assert.match(worker,/cortez-garage-v358-discard-drafts/);
+  assert.match(index,/main\.js\?v=20261203-8/);
+  assert.match(worker,/main\.js\?v=20261203-8/);
+  assert.match(worker,/supabase\.js\?v=20261203-8/);
+  assert.match(worker,/cortez-garage-v359-entry-cache/);
 });
