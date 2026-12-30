@@ -15,7 +15,7 @@ test('botão de diagnóstico libera proprietário, Fábio, Tony e Gustavo',()=>{
   assert.match(module,/getCurrentUser/);
   assert.match(module,/if\(!requestAccess\(\)\)return alert\('Solicite pelo grupo do WhatsApp Diagnóstico e Observações\.'\)/);
   assert.match(module,/_persistTextFields/);
-  assert.match(html,/owner-diagnosis-observation\.js\?v=20261203-8/);
-  assert.match(worker,/cortez-garage-v359-entry-cache/);
-  assert.match(worker,/owner-diagnosis-observation\.js\?v=20261203-8/);
+  assert.match(html,/owner-diagnosis-observation\.js\?v=20261203-9/);
+  assert.match(worker,/cortez-garage-v360-warranty-manager/);
+  assert.match(worker,/owner-diagnosis-observation\.js\?v=20261203-9/);
 });

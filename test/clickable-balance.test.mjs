@@ -40,10 +40,10 @@ test('cartão e sinais positivos e negativos possuem destaque visual',()=>{
 });
 
 test('publicação invalida os caches do módulo e do estilo',()=>{
-  assert.match(lazyManifest,/admin\.js\?v=20261203-8/);
-  assert.match(index,/style\.css\?v=20261202-2/);
-  assert.match(worker,/cortez-garage-v359-entry-cache/);
-  assert.match(worker,/admin\.js\?v=20261203-8/);
-  assert.match(worker,/style\.css\?v=20261202-2&w=26/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-9/);
+  assert.match(index,/style\.css\?v=20261203-9/);
+  assert.match(worker,/cortez-garage-v360-warranty-manager/);
+  assert.match(worker,/admin\.js\?v=20261203-9/);
+  assert.match(worker,/style\.css\?v=20261203-9&w=26/);
 });
 
