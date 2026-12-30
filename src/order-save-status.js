@@ -1,5 +1,5 @@
-import{readOrderDrafts,reconcileOrderDrafts,retryOrderDraft,discardOrderDraft,stageOrderDraft,readApprovalOrder,getCurrentUser,hasPermission}from'./supabase.js?v=20261203-9';
-import{resolveDraftFields}from'./order-save-conflict.js?v=20261203-9';
+import{readOrderDrafts,reconcileOrderDrafts,retryOrderDraft,discardOrderDraft,stageOrderDraft,readApprovalOrder,getCurrentUser,hasPermission}from'./supabase.js?v=20261203-10';
+import{resolveDraftFields}from'./order-save-conflict.js?v=20261203-10';
 import{onUiUpdated}from'./ui-events.js?v=20260930-1';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={reclamacao:'Reclamação',diagnostico:'Diagnóstico',observacoes:'Observações',status:'Status',mecanico:'Mecânico',mao_obra:'Mão de obra',valor_pecas:'Peças',desconto:'Desconto',total:'Total',pagamento:'Pagamento','dados_extras.budget':'Peças e serviços do orçamento','dados_extras.services':'Observações do serviço','dados_extras.parts':'Texto das peças'};
