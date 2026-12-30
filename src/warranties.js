@@ -1,6 +1,6 @@
-import{acknowledgeWarrantyNotices}from'./warranty-notice.js?v=20261203-11';
-import{readSupabase,hasPermission,getCurrentUser}from'./supabase.js?v=20261203-11';
-import{warrantyRows}from'./warranty-period.js?v=20261203-11';
+import{acknowledgeWarrantyNotices}from'./warranty-notice.js?v=20261230-1';
+import{readSupabase,hasPermission,getCurrentUser}from'./supabase.js?v=20261230-1';
+import{warrantyRows}from'./warranty-period.js?v=20261230-1';
 import{paginate}from'./pagination.js?v=20260930-1';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>value.split('-').reverse().join('/');

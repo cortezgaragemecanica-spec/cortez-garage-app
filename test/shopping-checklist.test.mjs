@@ -70,9 +70,9 @@ test('aba Compras e persistência do checklist são publicadas no aplicativo',as
   assert.match(supabase,/export async function readOrderPurchasePayables/);
   assert.match(shopping,/createOrderPurchasePayable\(orderId\)/);
   assert.match(shopping,/refreshLinkedPayable\(orderId\)/);
-  assert.match(index,/shopping\.js\?v=20261203-11/);
+  assert.match(index,/shopping\.js\?v=20261230-1/);
   assert.match(worker,/shopping-checklist-data\.js\?v=20261023-8/);
-  assert.match(worker,/cortez-garage-v362-warranty-starter/);
+  assert.match(worker,/cortez-garage-v363-commission-cutoff/);
   assert.match(style,/\.shopping-order/);
   assert.match(style,/\.shopping-cost-summary/);
   assert.match(style,/\.shopping-payable/);
