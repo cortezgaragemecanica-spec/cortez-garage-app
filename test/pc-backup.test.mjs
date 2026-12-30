@@ -16,7 +16,7 @@ test('backup no computador usa download direto em vez do compartilhamento',()=>{
 });
 
 test('versão publicada inclui a correção do backup no PC',()=>{
-  assert.match(lazyManifest,/admin\.js\?v=20261203-10/);
-  assert.match(worker,/cortez-garage-v361-warranty-engine-tags/);
-  assert.match(worker,/admin\.js\?v=20261203-10/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-11/);
+  assert.match(worker,/cortez-garage-v362-warranty-starter/);
+  assert.match(worker,/admin\.js\?v=20261203-11/);
 });

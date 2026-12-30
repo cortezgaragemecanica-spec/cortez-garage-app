@@ -1,13 +1,13 @@
-import{warrantyNoticeState,cachedWarrantyOrders}from'./warranty-notice.js?v=20261203-10';
+import{warrantyNoticeState,cachedWarrantyOrders}from'./warranty-notice.js?v=20261203-11';
 import{createAreaLoader}from'./lazy-area-core.js?v=20261202-1';
 import{onUiUpdated}from'./ui-events.js?v=20260930-1';
-import{getCurrentUser,hasPermission,isGustavoUser}from'./supabase.js?v=20261203-10';
+import{getCurrentUser,hasPermission,isGustavoUser}from'./supabase.js?v=20261203-11';
 const definitions={
- warranties:{label:'Garantias',icon:'◇',modules:['./warranties.js?v=20261203-10'],open:'openWarranties'},
- admin:{label:'Administrativo',icon:'◆',modules:['./admin.js?v=20261203-10','./luizinho-returns.js?v=20261203-10'],open:'openAdmin'},
- stock:{label:'Estoque',icon:'▦',modules:['./stock.js?v=20261203-10'],open:'openStock'},
- reports:{label:'Relatórios',icon:'▥',modules:['./reports.js?v=20261203-10'],open:'openReports'},
- registrations:{label:'Cadastros',modules:['./registrations.js?v=20261203-10'],open:'openRegistrations',insideOrders:true}
+ warranties:{label:'Garantias',icon:'◇',modules:['./warranties.js?v=20261203-11'],open:'openWarranties'},
+ admin:{label:'Administrativo',icon:'◆',modules:['./admin.js?v=20261203-11','./luizinho-returns.js?v=20261203-11'],open:'openAdmin'},
+ stock:{label:'Estoque',icon:'▦',modules:['./stock.js?v=20261203-11'],open:'openStock'},
+ reports:{label:'Relatórios',icon:'▥',modules:['./reports.js?v=20261203-11'],open:'openReports'},
+ registrations:{label:'Cadastros',modules:['./registrations.js?v=20261203-11'],open:'openRegistrations',insideOrders:true}
 };
 const load=createAreaLoader(definitions),owner=()=>getCurrentUser().email.toLowerCase()==='cortezgaragemecanica@gmail.com',allowed=name=>name==='warranties'?hasPermission('viewDelivered'):name!=='admin'||!isGustavoUser()&&(owner()||hasPermission('viewFinance'));
 let navigation=0,deepLink=false;
