@@ -4,7 +4,7 @@ export function engineServiceTags(services){
  const tags=new Set();
  for(const service of services||[]){
   if(service?.refused)continue;
-  const text=String(service?.description||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+  const text=String(service?.description||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\bmotor(?:es)?\s+(?:de\s+)?(?:arranque|partida)s?\b/g,' ');
   if(!/\bmotor(?:es)?\b|\bcabecote(?:s)?\b/.test(text))continue;
   const upper=/\b(?:parte|motor(?:es)?) (?:de |do |da )?(?:superior|cima)\b|\bcabecote(?:s)?\b/.test(text),lower=/\b(?:parte|motor(?:es)?) (?:de |do |da )?(?:baixo|inferior)\b/.test(text);
   if(upper)tags.add('Motor · parte superior');if(lower)tags.add('Motor · parte inferior');if(!upper&&!lower)tags.add('Motor');

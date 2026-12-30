@@ -26,7 +26,7 @@ test('acerto mostra progresso e permite conferir cada nota',async()=>{
   assert.match(admin,/comparada com a nota do fornecedor/);
   assert.match(style,/\.luizinho-check-summary/);
   assert.match(style,/\.luizinho-note-checked/);
-  assert.match(lazyManifest,/admin\.js\?v=20261203-10/);
-  assert.match(index,/style\.css\?v=20261203-10&amp;w=26/);
-  assert.match(worker,/cortez-garage-v361-warranty-engine-tags/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-11/);
+  assert.match(index,/style\.css\?v=20261203-11&amp;w=26/);
+  assert.match(worker,/cortez-garage-v362-warranty-starter/);
 });
