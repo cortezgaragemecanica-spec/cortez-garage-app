@@ -19,24 +19,47 @@ const amount=row=>number(row.valor??row.amount);
 const mechanic=row=>row.mecanico||row.mechanic||'';
 const dueDate=row=>row.vencimento||row.dueDate||row.criado_em||row.createdAt;
 const week=row=>row.semana_inicio||row.weekStart||commissionSettlementWeek(dueDate(row),mechanic(row));
+const createdAt=row=>row.criado_em||row.createdAt;
+const canSettle=(payment,row)=>{
+  // A dated payment is not a credit for commissions created afterwards.
+  if(String(dueDate(row)).slice(0,10)>String(dueDate(payment)).slice(0,10))return false;
+  if(createdAt(payment)&&createdAt(row))return Date.parse(createdAt(row))<=Date.parse(createdAt(payment));
+  return true;
+};
 
 export function planMechanicCommissionSettlements(rows,names){
   const normalizedNames=new Map(names.filter(Boolean).map(name=>[text(name),name])),groups=new Map();
-  const group=(name,weekStart)=>{const key=`${text(name)}|${weekStart}`;if(!groups.has(key))groups.set(key,{name,weekStart,pending:[],realized:0,payments:0,advances:0});return groups.get(key)};
+  const group=(name,weekStart)=>{const key=`${text(name)}|${weekStart}`;if(!groups.has(key))groups.set(key,{name,weekStart,commissions:[],payments:[]});return groups.get(key)};
   for(const row of rows){
-    if(category(row)!=='Comissões')continue;const name=normalizedNames.get(text(mechanic(row)));if(!name)continue;const entry=group(name,week(row));if(status(row)==='Realizado')entry.realized+=amount(row);else entry.pending.push(row)
+    if(category(row)!=='Comissões')continue;const name=normalizedNames.get(text(mechanic(row)));if(!name)continue;group(name,week(row)).commissions.push(row)
   }
   for(const row of rows){
     if(category(row)!=='Fluxo de caixa'||kind(row)!=='Saída'||status(row)!=='Realizado')continue;
     const paymentPerson=personIn(description(row),names,'comissao'),advancePerson=personIn(description(row),names,'vale'),name=paymentPerson||advancePerson;if(!name)continue;
     const weekStart=commissionSettlementWeek(dueDate(row),name);
-    const entry=group(name,weekStart);if(paymentPerson)entry.payments+=amount(row);else entry.advances+=amount(row)
+    group(name,weekStart).payments.push({row,advance:!paymentPerson})
   }
   const fullIds=[],partial=[];
   for(const entry of groups.values()){
-    let available=Math.max(0,entry.payments+entry.advances-entry.realized);
-    entry.pending.sort((a,b)=>String(dueDate(a)).localeCompare(String(dueDate(b)))||String(a.id).localeCompare(String(b.id)));
-    for(const row of entry.pending){const value=amount(row);if(available<=.009)break;if(available+0.009>=value){fullIds.push(row.id);available-=value}else{const paid=Number(available.toFixed(2)),remaining=Number((value-paid).toFixed(2));partial.push({row,paid,remaining});available=0}}
+    const allocated=new Map(),ordered=[...entry.commissions].sort((a,b)=>Number(status(b)==='Realizado')-Number(status(a)==='Realizado')||String(dueDate(a)).localeCompare(String(dueDate(b)))||String(a.id).localeCompare(String(b.id)));
+    entry.payments.sort((a,b)=>String(dueDate(a.row)).localeCompare(String(dueDate(b.row)))||String(createdAt(a.row)||'').localeCompare(String(createdAt(b.row)||'')));
+    for(const payment of entry.payments){
+      let available=amount(payment.row);
+      for(const row of ordered){
+        if(available<=.009)break;
+        // Vales remain an explicit advance against this week's earnings.
+        if(status(row)!=='Realizado'&&!payment.advance&&!canSettle(payment.row,row))continue;
+        const used=allocated.get(row.id)||0,paid=Math.min(available,Math.max(0,amount(row)-used));
+        allocated.set(row.id,used+paid);available-=paid;
+      }
+      // Any unused balance belongs to this payment, never to future services.
+    }
+    for(const row of ordered){
+      if(status(row)==='Realizado')continue;
+      const paid=Number((allocated.get(row.id)||0).toFixed(2)),remaining=Number((amount(row)-paid).toFixed(2));
+      if(paid<=.009)continue;
+      if(remaining<=.009)fullIds.push(row.id);else partial.push({row,paid,remaining});
+    }
   }
   return{fullIds,partial};
 }

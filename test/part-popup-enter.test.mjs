@@ -13,8 +13,8 @@ test('Enter avança os campos visíveis e inclui a peça no último campo',async
   assert.match(budget,/filter\(input=>input&&!input\.disabled&&!input\.closest\('\[hidden\]'\)\)/);
   assert.match(budget,/if\(next\)\{next\.focus\(\);next\.select\?\.\(\);return\}/);
   assert.match(budget,/modal\.querySelector\('#includePart'\)\.click\(\)/);
-  assert.match(html,/budget-order\.js\?v=20261203-11/);
-  assert.match(worker,/budget-order\.js\?v=20261203-11/);
-  assert.match(worker,/cortez-garage-v362-warranty-starter/);
+  assert.match(html,/budget-order\.js\?v=20261230-1/);
+  assert.match(worker,/budget-order\.js\?v=20261230-1/);
+  assert.match(worker,/cortez-garage-v363-commission-cutoff/);
 });
 
