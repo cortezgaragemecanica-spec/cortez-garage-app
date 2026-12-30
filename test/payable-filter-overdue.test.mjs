@@ -33,11 +33,11 @@ test('status das contas a pagar considera o mês do vencimento',()=>{
 });
 
 test('versões publicadas invalidam cache do módulo e do estilo',()=>{
-  assert.match(lazyManifest,/admin\.js\?v=20261203-9/);
-  assert.match(index,/style\.css\?v=20261203-9/);
-  assert.match(worker,/cortez-garage-v360-warranty-manager/);
-  assert.match(worker,/admin\.js\?v=20261203-9/);
-  assert.match(worker,/style\.css\?v=20261203-9&w=26/);
+  assert.match(lazyManifest,/admin\.js\?v=20261203-10/);
+  assert.match(index,/style\.css\?v=20261203-10/);
+  assert.match(worker,/cortez-garage-v361-warranty-engine-tags/);
+  assert.match(worker,/admin\.js\?v=20261203-10/);
+  assert.match(worker,/style\.css\?v=20261203-10&w=26/);
 });
 
 
